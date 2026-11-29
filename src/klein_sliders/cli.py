@@ -41,6 +41,8 @@ def main(argv=None):
 
     if args.command == "render":
         from .render import render_pair
+        if str(args.artifact).endswith(".safetensors"):
+            from .merge import render_pair
         result = render_pair(artifact=args.artifact, model_dir=args.model_dir, output=args.output,
             prompt=args.prompt, seed=args.seed, size=args.size, steps=args.steps,
             strength=args.strength, device=args.device, precision=args.base_precision)
