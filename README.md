@@ -340,3 +340,14 @@ versus the same-dose constant. All 15 returned timing outputs passed
 independent integrity. CLABS has three measured pairs because the third
 scene’s matched constant remains unmeasured after the native memory stop.
 [Four-case receiver evidence](evidence/soft-diffuse-light-raw8-receiver-timing-heldout.json)
+
+## Merge sliders
+
+Install `.[merge]` in this product’s native environment. Create a signed union of
+compatible exports against the same frozen model and target configuration.
+
+```sh
+particle-slider-merge --model flux-2-klein --slider first.pt 0.8 --slider second.pt -0.3 --out combined.safetensors
+```
+
+Pass `combined.safetensors` to the usual Klein render command as `--export`. The output stores each constituent once and preserves its own projection. Its size follows the total unique input weights.

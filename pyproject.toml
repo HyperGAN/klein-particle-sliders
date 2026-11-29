@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]
@@ -26,6 +27,9 @@ flux2_klein = "klein_sliders.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 flux2_klein = "klein_sliders.lifecycle:NATIVE_BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+flux-2-klein = "klein_sliders.merge:merge"
 
 [tool.setuptools.packages.find]
 where = ["src"]
