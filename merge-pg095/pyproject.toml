@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "klein-pg095-merge-provider"
+version = "0.1.0"
+description = "Signed adapter merging for the original FLUX.2 Klein PG 0.9.5 runtime"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging",
+]
+
+[project.entry-points."particle_sliders.merge_backends"]
+flux-2-klein-pg095 = "klein_pg095_merge:merge"
+
+[tool.setuptools.packages.find]
+where = ["src"]
