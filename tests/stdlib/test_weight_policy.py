@@ -82,6 +82,21 @@ class RawWeightPolicy(unittest.TestCase):
                 main(["train", "--config", str(config), "--output", str(root / "run")])
         self.assertEqual(exports, ["raw"])
 
+    def test_resume_keeps_committed_unterminated_line_and_rejects_incomplete_prefix(self):
+        from klein_sliders.cli import _discard_uncheckpointed_metrics
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "metrics.jsonl"
+            committed = b'{"step":8}\n{"step":9}'
+            path.write_bytes(committed)
+            _discard_uncheckpointed_metrics(path, 9)
+            self.assertEqual(path.read_bytes(), committed + b"\n")
+            for invalid in (b'{"step":7}\n{"step":9}\n', b'{"step":8}\n', b'{"step":8}\n{"step":8}\n'):
+                path.write_bytes(invalid)
+                with self.assertRaisesRegex(ValueError, "FULL step"):
+                    _discard_uncheckpointed_metrics(path, 9)
+                self.assertEqual(path.read_bytes(), invalid)
+
     def test_new_cohort_policy_is_explicit_before_filesystem_or_native_import(self):
         for options in ({}, {"pg_version": "99.0.0"},
                         {"pg_version": "0.11.1", "pg_source_profile": "release-0.11.1"}):

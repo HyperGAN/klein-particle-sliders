@@ -6,6 +6,31 @@ from .contracts import (MODEL, MODEL_REVISION, CORE_REVISION, DIFFUSERS_REVISION
                         PROTOCOL, WEIGHT_POLICY, SOURCE_PROFILE, INITIALIZATION_POLICY, file_hash, load_pairs, validate_source_profile)
 
 
+def _discard_uncheckpointed_metrics(path, completed):
+    """Check the committed portion before dropping any speculative tail."""
+    if not path.exists():
+        return
+    previous = None
+    with path.open("r+b") as stream:
+        while line := stream.readline():
+            offset = stream.tell() - len(line)
+            if previous == completed:
+                stream.truncate(offset)
+                return
+            try:
+                step = json.loads(line)["step"]
+            except (ValueError, TypeError, KeyError) as error:
+                raise ValueError("malformed committed metrics before the FULL step") from error
+            if type(step) is not int or not 1 <= step <= completed or (
+                    previous is not None and step != previous + 1):
+                raise ValueError("metrics must be consecutive through the FULL step")
+            previous = step
+            if not line.endswith(b"\n") and step == completed:
+                stream.write(b"\n")
+        if previous != completed:
+            raise ValueError("metrics end before the FULL step")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Native FLUX.2 Klein base 4B Particle Sliders")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -105,27 +130,65 @@ def main(argv=None):
     raw_config = json.loads(Path(args.config).read_text())
     validate_source_profile(raw_config["options"])
     from particle_sliders.lifecycle import SessionConfig
-    from .lifecycle import open_training
+    from filelock import FileLock
     config = SessionConfig.from_dict(raw_config)
     root = Path(args.output)
-    if root.exists():
+    try:
+        root.mkdir(parents=True)
+        fresh = True
+    except FileExistsError:
         if not args.resume or not (root / "session.json").is_file():
             raise FileExistsError("existing output requires explicit resume")
+        fresh = False
+    with FileLock(root / ".training.lock", timeout=0):
+        _train_in_directory(args, config, root, fresh)
+
+
+def _train_in_directory(args, config, root, fresh):
+    from .lifecycle import open_training
+    checkpoint = root / "training.pt"
+    metrics_path = root / "metrics.jsonl"
+    export = root / "native-inference.pt"
+    resume = args.resume
+    if not fresh:
         if json.loads((root / "session.json").read_text()) != config.as_dict():
             raise ValueError("resume configuration must match the original session exactly")
+        if (not checkpoint.is_file() or
+                (not checkpoint.samefile(args.resume) and file_hash(checkpoint) != file_hash(args.resume))):
+            raise ValueError("existing output requires its latest FULL checkpoint; use a fresh output for a fork")
+        resume = checkpoint
     else:
-        root.mkdir(parents=True)
         (root / "session.json").write_text(json.dumps(config.as_dict(), indent=2) + "\n")
-    with open_training(config, resume=args.resume) as session:
+    with open_training(config, resume=resume) as session:
+        already_at_stop = False
+        if resume:
+            stop = session.game.recipe.total_steps if args.stop_after is None else args.stop_after
+            already_at_stop = 0 < session.game.completed_steps == stop
+            if not metrics_path.exists() and session.last_metrics is not None:
+                # Anchor a new log with the FULL's authenticated metrics.
+                metrics_path.write_text(json.dumps(session.last_metrics, sort_keys=True) + "\n")
+            else:
+                _discard_uncheckpointed_metrics(metrics_path, session.game.completed_steps)
+
+        def save_checkpoint():
+            # Once a new FULL is visible a RAW from the previous stop is stale.
+            export.unlink(missing_ok=True)
+            session.checkpoint(checkpoint)
+
         def record(metrics):
-            with (root / "metrics.jsonl").open("a") as stream:
+            with metrics_path.open("a") as stream:
                 stream.write(json.dumps(metrics, sort_keys=True) + "\n")
             print(json.dumps(metrics, sort_keys=True), flush=True)
             if metrics["step"] % 10 == 0:
-                session.checkpoint(root / "training.pt")
-        session.train(stop_after=args.stop_after, on_step=record)
-        session.checkpoint(root / "training.pt")
-        session.export_inference(root / "native-inference.pt", selection="raw")
+                save_checkpoint()
+        # An interrupted final export can be recovered directly from the FULL.
+        if not already_at_stop:
+            session.train(stop_after=args.stop_after, on_step=record)
+            save_checkpoint()
+        elif not checkpoint.exists():
+            # Resuming to a new directory at the same step still needs an owned FULL.
+            session.checkpoint(checkpoint)
+        session.export_inference(export, selection="raw")
     print(json.dumps(dict(output=str(root), checkpoint="training.pt", export="native-inference.pt")))
 
 

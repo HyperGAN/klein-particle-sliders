@@ -271,3 +271,51 @@ def test_initialization_failure_unhooks_borrowed_native_without_optimizer(tmp_pa
     assert all(not module._forward_hooks for module in runtime.transformer.modules())
     assert not runtime.transformer.is_gradient_checkpointing
     assert all(torch.equal(p, before[n]) for n, p in runtime.transformer.named_parameters())
+
+
+def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monkeypatch):
+    import shutil
+    from klein_sliders import cli, lifecycle
+
+    cache, index_sha = make_cache(tmp_path, bound)
+    config = klein_config("flux2_klein", "tiny-continuation", model_dir=str(tmp_path),
+        cache_dir=str(cache), cache_index_sha256=index_sha, device="cpu", base_precision="float32",
+        steps=2, batch=2, seed=7, critic_width=4, ema_decay=None)
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config.as_dict()))
+    output = tmp_path / "run"
+    command = ["train", "--config", str(config_path), "--output", str(output)]
+    monkeypatch.setattr(lifecycle, "open_training", lambda config, **kw:
+                        open_training(config, runtime=TinyRuntime(), **kw))
+
+    cli.main(command + ["--stop-after", "1"])
+    full, raw, metrics = (output / name for name in ("training.pt", "native-inference.pt", "metrics.jsonl"))
+    older = tmp_path / "full-1.pt"
+    shutil.copyfile(full, older)
+    with metrics.open("ab") as stream:
+        stream.write(b'{"step": 2, "speculative": true}\n{"step":')
+    # Simulate a failure between the new FULL and RAW.
+    with monkeypatch.context() as scoped:
+        from particle_sliders.lifecycle import SliderSession
+        def fail_export(self, path, *, selection):
+            raise OSError("simulated export failure")
+        scoped.setattr(SliderSession, "export_inference", fail_export)
+        with pytest.raises(OSError, match="simulated export"):
+            cli.main(command + ["--resume", str(older)])
+    assert not raw.exists()
+    assert torch.load(full, weights_only=True)["payload"]["game"]["completed_steps"] == 2
+    rows = [json.loads(line) for line in metrics.read_text().splitlines()]
+    assert [row["step"] for row in rows] == [1, 2]
+    assert all("speculative" not in row for row in rows)
+
+    with pytest.raises(ValueError, match="latest FULL"):
+        cli.main(command + ["--resume", str(older)])
+    cli.main(command + ["--resume", str(full)])
+    assert torch.load(raw, weights_only=True)["origin"]["completed_steps"] == 2
+    assert len(metrics.read_text().splitlines()) == 2
+
+    fork = tmp_path / "fork"
+    cli.main(["train", "--config", str(config_path), "--output", str(fork),
+              "--resume", str(older), "--stop-after", "1"])
+    assert torch.load(fork / "training.pt", weights_only=True)["payload"]["game"]["completed_steps"] == 1
+    assert json.loads((fork / "metrics.jsonl").read_text())["step"] == 1
