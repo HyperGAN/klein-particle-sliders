@@ -163,7 +163,7 @@ def _train_in_directory(args, config, root, fresh):
         already_at_stop = False
         if resume:
             stop = session.game.recipe.total_steps if args.stop_after is None else args.stop_after
-            already_at_stop = session.game.completed_steps == stop
+            already_at_stop = 0 < session.game.completed_steps == stop
             if not metrics_path.exists() and session.last_metrics is not None:
                 # Anchor a new log with the FULL's authenticated metrics.
                 metrics_path.write_text(json.dumps(session.last_metrics, sort_keys=True) + "\n")
