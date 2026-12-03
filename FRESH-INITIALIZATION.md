@@ -1,9 +1,8 @@
 # Current raw-weight initialization cohort
 
 This source profile pins shared core main merge
-`ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` and uses its public
-`initialize_fresh_components` helper. It does not migrate original the archived ParticleGAN release/EMA
-or intermediate RAW-only packets. Keep their original loaders and source pins.
+`317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and uses its public
+`initialize_fresh_components` helper. Existing ParticleGAN 0.11.1 artifacts use their original loader and source pin.
 The new config, source profile and complete initialization receipt participate in
 training/export identities. Old18-test evidence is retained unchanged.
 

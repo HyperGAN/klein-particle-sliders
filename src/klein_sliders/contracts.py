@@ -6,7 +6,9 @@ import math
 
 MODEL = "black-forest-labs/FLUX.2-klein-base-4B"
 MODEL_REVISION = "a3b4f4849157f664bdbc776fd7453c2783562f4d"
-CORE_REVISION = "ec1161f5d74481be3540cb0dfa63d0e8f8b54e90"
+CORE_REVISION = "317e0c1c1a234db5d440ab3fad97f50b62e0a04b"
+PG_VERSION = "0.16.0"
+PG_SOURCE_PROFILE = "release-0.16.0"
 DIFFUSERS_REVISION = "35087a644038eb531f48581708d4763044cb4852"
 NATIVE_SOURCE_HASHES = {
     "pipeline_flux2_klein.py": "8afefd06451d2bed0f34b59e930e60383c6a47fc8cebbec74ea30bfcdc7b79a9",
@@ -14,7 +16,7 @@ NATIVE_SOURCE_HASHES = {
 }
 PROTOCOL = "flux2-klein-base4b-native-velocity-v1"
 WEIGHT_POLICY = "klein-fresh-raw-no-weight-ema-v1"
-SOURCE_PROFILE = "klein-engine-fresh-scoped-init-v1"
+SOURCE_PROFILE = "klein-engine-fresh-scoped-init-v2"
 INITIALIZATION_POLICY = "klein-kaiming-RMS-QR-zero-up-bank-R2-std1-v1"
 EXPECTED = dict(in_channels=128, joint_attention_dim=7680, num_layers=5,
                 num_single_layers=20, guidance_embeds=False, patch_size=1)
@@ -80,9 +82,9 @@ def validate_weight_policy(options):
 
 def validate_source_profile(options):
     validate_weight_policy(options)
-    if (options.get("pg_version") != "0.11.1" or options.get("pg_source_profile") != "release-0.11.1"
+    if (options.get("pg_version") != PG_VERSION or options.get("pg_source_profile") != PG_SOURCE_PROFILE
             or options.get("initialization_policy") != INITIALIZATION_POLICY):
-        raise ValueError("explicit new ParticleGAN 0.11.1/scoped-initialization cohort required; historical packets retain original source")
+        raise ValueError("explicit new ParticleGAN 0.16.0/scoped-initialization cohort required; historical packets retain original source")
 
 
 def rate_overrides(options):
