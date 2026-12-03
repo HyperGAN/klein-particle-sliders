@@ -35,7 +35,7 @@ The first recipe learns **neutral → soft diffuse lighting** at strengths 0..1.
 
 ## Architecture
 
-Dependency direction is this product → pinned `particle-sliders-core` → released ParticleGAN 0.11.1. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
+Dependency direction is this product → pinned `particle-sliders-core` → released ParticleGAN 0.16.0. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
 
 Adapters follow Anima's rank-8 routed-branch structure, calling the shared `winning_formulation().bridge()` and exposing the actual 128×4 particle parameter to the shared game's prior. Klein targets are double-stream attention Q/K/V/output and single-stream fused QKV/MLP-input/output projections. Text conditioning and the pretrained transformer stay frozen; adapter leaves and the spatial field critic are FP32. This is a new source/policy cohort, not an adoption of Anima checkpoints or its quality receipts. It uses the core's native `FieldCritic`, not Anima's historical global-mix error critic.
 
@@ -54,7 +54,7 @@ CUDA_VISIBLE_DEVICES='' .venv/bin/python -m pytest -q
 .venv/bin/klein-slider plan --config configs/diffuse-light.json
 ```
 
-Dependencies are exact source pins in `pyproject.toml` and `backend.lock.json`. The core is installed from its repository subdirectory at `ec1161f5d74481be3540cb0dfa63d0e8f8b54e90`, not an assumed PyPI release. Current source uses an explicitly fresh ParticleGAN 0.11.1 cohort with RAW weights. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
+Dependencies are exact source pins in `pyproject.toml` and `backend.lock.json`. The core is installed from its repository subdirectory at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`, not an assumed PyPI release. Fresh training uses [ParticleGAN 0.16.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0) with its stock Unified v17 formulation and RAW weights. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
 
 ## Historical first-qualification commands (do not repeat completed work)
 
@@ -120,7 +120,7 @@ This returns a native velocity field. The separate finished-image renderer below
 
 Source code is MIT, with the upstream Anima notice preserved in `LICENSE` and attribution in `NOTICE`. The pretrained model is separately Apache 2.0. Model weights are neither included nor published. This is an independent integration and does not imply Black Forest Labs endorsement.
 
-- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/ec1161f5d74481be3540cb0dfa63d0e8f8b54e90/packages/particle-sliders-core)
+- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b/packages/particle-sliders-core)
 - [Anima routed-branch reference](https://github.com/HyperGAN/anima-particle-sliders/blob/c018f32759f49a05c2360a04b4a83924a6851913/lumen_studio/particles.py)
 - [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/35087a644038eb531f48581708d4763044cb4852/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
 
