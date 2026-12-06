@@ -90,5 +90,32 @@
     ],
     "trained_steps": 0,
     "weight_tensors_targeted": 80
+  },
+  "pretrained_native_response": {
+    "cpu_threads": 2,
+    "diffusers": "0.42.0.dev0",
+    "fresh_on_bit_exact": true,
+    "model": "black-forest-labs/FLUX.2-klein-base-4B",
+    "model_lock_sha256": "e0a380ec2d78db7fad4daf888aee404a2543c8680cc6036c1c94f6b336341357",
+    "native_response_shape": [
+      1,
+      128,
+      2,
+      2
+    ],
+    "off_bit_exact": true,
+    "particlegan": "0.16.2",
+    "peak_process_rss_gib": 7.650638580322266,
+    "perturbation_response_max": 0.015625,
+    "perturbation_response_rms": 0.003453104756772518,
+    "perturbed_projection": "single_transformer_blocks.19.attn.to_out.attention",
+    "perturbed_up_normal_std": 0.1,
+    "projection_sites": 120,
+    "qualification": "pretrained BF16 CPU native attachment and response",
+    "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+    "seed": 19,
+    "torch": "2.13.0+cpu",
+    "trained_steps": 0,
+    "wall_seconds": 38.54
   }
 }
