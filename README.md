@@ -9,7 +9,7 @@ The critic scores the native patchified velocity field by spatial position. Doub
 
 The shipped config selects `flux2_klein_anima_v2`. Set its model/cache locations and the digest printed by the cache command. A new `flux2_klein` config without an explicit historical ParticleGAN policy also selects this formulation. The Python entry is `klein_sliders.open_training(config, resume=...)`.
 
-The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. Exact errors and projection coverage are recorded in the [transfer receipt](docs/anima-v2-transfer.json). Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f460a461da72f017c53b9352d4f7a3c56dcdc09c`.
+The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU probe also verified that native OFF and fresh ON match the original frozen model bit-for-bit. A controlled change to the last attention output produced a nonzero velocity change. The [transfer receipt](docs/anima-v2-transfer.json) records the per-profile values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the pinned model directory. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f460a461da72f017c53b9352d4f7a3c56dcdc09c`.
 
 ## Historical product profiles and results
 
