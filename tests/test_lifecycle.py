@@ -29,13 +29,13 @@ def equal(a, b):
         assert a == b
 
 
-def make_cache(tmp_path, bound):
+def make_cache(tmp_path, bound, side=4):
     runtime, adapter, backend = bound
     root = tmp_path / "cache"
     root.mkdir()
-    rows = [write_row(root, i, backend.prepare(response_row(runtime, i))) for i in range(2)]
+    rows = [write_row(root, i, backend.prepare(response_row(runtime, i, side))) for i in range(2)]
     index = dict(protocol=PROTOCOL, model=runtime.identity, precision=str(runtime.dtype),
-                 response_shape=[1, 8, 4, 4], rows=rows, split="train")
+                 response_shape=[1, runtime.transformer.config.in_channels, side, side], rows=rows, split="train")
     (root / "index.json").write_text(json.dumps(index))
     return root, file_hash(root / "index.json")
 

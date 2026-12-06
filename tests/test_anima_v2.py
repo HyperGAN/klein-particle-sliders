@@ -1,5 +1,6 @@
 """Real random tiny Flux2 native transformer, with no pretrained weights."""
 import torch
+import pytest
 from particle_sliders.inference import open_inference
 from klein_sliders import anima_v2
 from conftest import TinyRuntime
@@ -9,17 +10,21 @@ from klein_sliders import open_training
 from test_lifecycle import equal, make_cache
 
 
-def test_native_winner_step_restore_and_raw(tmp_path, bound, monkeypatch):
-    root, digest = make_cache(tmp_path, bound)
+@pytest.mark.parametrize("runtime,side", [(8,4),(128,9)], indirect=["runtime"], ids=["small", "large-penalty"])
+def test_native_winner_step_restore_and_raw(tmp_path, bound, runtime, side, monkeypatch):
+    root, digest = make_cache(tmp_path, bound, side)
+    channels = runtime.transformer.config.in_channels
     bound[1].close()
     config = SessionConfig(HISTORICAL, "tiny-paired-klein", model_dir=str(tmp_path), cache_dir=str(root),
                            cache_index_sha256=digest, device="cpu", base_precision="float32", steps=2)
-    with open_training(config, runtime=TinyRuntime()) as first:
+    with open_training(config, runtime=TinyRuntime(channels)) as first:
+        if side == 9:
+            assert first.game.rows[0].target.shape == (1,128,9,9)
         first.train(stop_after=1)
         full = first.checkpoint()
         first.train()
         expected = first.checkpoint()
-    with open_training(config, runtime=TinyRuntime(), resume=full) as resumed:
+    with open_training(config, runtime=TinyRuntime(channels), resume=full) as resumed:
         resumed.train()
         equal(expected, resumed.checkpoint())
         raw = resumed.export_inference()
@@ -29,7 +34,7 @@ def test_native_winner_step_restore_and_raw(tmp_path, bound, monkeypatch):
     assert not torch.equal(expected_off, expected_on)
     assert raw["specification"]["configuration"]["architecture"]["rank"] == 16
     assert full["payload"]["game"]["config"]["pg_version"] == "0.16.2"
-    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: TinyRuntime())
+    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: TinyRuntime(channels))
     with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
                         options={"model_dir":str(tmp_path)}) as session:
         request = dict(latent=native_row.latent, embedding=native_row.neutral["embeds"],
