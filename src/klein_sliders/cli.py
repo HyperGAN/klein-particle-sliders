@@ -76,7 +76,13 @@ def main(argv=None):
 
     if args.command == "plan":
         config = json.loads(Path(args.config).read_text())
+        from .formulation import BACKEND as FRESH_BACKEND, training_config
+        config = training_config(config)
         options = config["options"]
+        if config["backend"] == FRESH_BACKEND:
+            print(json.dumps(dict(model=MODEL, model_revision=MODEL_REVISION, formulation="anima-2b-v2",
+                selection="raw", ema_decay=None, config=config, pretrained_qualified=False), indent=2))
+            return
         validate_source_profile(options)
         print(json.dumps(dict(model=MODEL, model_revision=MODEL_REVISION, core_revision=CORE_REVISION,
             diffusers_revision=DIFFUSERS_REVISION, protocol=PROTOCOL,
@@ -129,8 +135,10 @@ def main(argv=None):
             runtime.close()
         return
 
-    raw_config = json.loads(Path(args.config).read_text())
-    validate_source_profile(raw_config["options"])
+    from .formulation import BACKEND as FRESH_BACKEND, training_config
+    raw_config = training_config(json.loads(Path(args.config).read_text()))
+    if raw_config["backend"] != FRESH_BACKEND:
+        validate_source_profile(raw_config["options"])
     from particle_sliders.lifecycle import SessionConfig
     from filelock import FileLock
     config = SessionConfig.from_dict(raw_config)
@@ -147,7 +155,7 @@ def main(argv=None):
 
 
 def _train_in_directory(args, config, root, fresh):
-    from .lifecycle import open_training
+    from . import open_training
     checkpoint = root / "training.pt"
     metrics_path = root / "metrics.jsonl"
     export = root / "native-inference.pt"
