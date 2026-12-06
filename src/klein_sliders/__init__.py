@@ -10,6 +10,10 @@ def open_training(config, *, resume=None, **staged):
     if config.backend == BACKEND:
         from .anima_v2 import open_training as open_backend
     elif config.backend == HISTORICAL:
+        from importlib.metadata import version
+        from .contracts import PG_VERSION
+        if version("particlegan") != PG_VERSION:
+            raise ValueError("Historical training and FULL restore require their archived ParticleGAN " + PG_VERSION + " environment")
         from .lifecycle import open_training as open_backend
     else:
         raise ValueError("Unknown native backend: " + config.backend)
