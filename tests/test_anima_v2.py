@@ -1,0 +1,38 @@
+"""Real random tiny Flux2 native transformer, with no pretrained weights."""
+import torch
+from particle_sliders.inference import open_inference
+from klein_sliders import anima_v2
+from conftest import TinyRuntime
+from particle_sliders.lifecycle import SessionConfig
+from klein_sliders.formulation import HISTORICAL
+from klein_sliders import open_training
+from test_lifecycle import equal, make_cache
+
+
+def test_native_winner_step_restore_and_raw(tmp_path, bound, monkeypatch):
+    root, digest = make_cache(tmp_path, bound)
+    bound[1].close()
+    config = SessionConfig(HISTORICAL, "tiny-paired-klein", model_dir=str(tmp_path), cache_dir=str(root),
+                           cache_index_sha256=digest, device="cpu", base_precision="float32", steps=2)
+    with open_training(config, runtime=TinyRuntime()) as first:
+        first.train(stop_after=1)
+        full = first.checkpoint()
+        first.train()
+        expected = first.checkpoint()
+    with open_training(config, runtime=TinyRuntime(), resume=full) as resumed:
+        resumed.train()
+        equal(expected, resumed.checkpoint())
+        raw = resumed.export_inference()
+        expected_off = resumed.evaluate(0, strength=0)
+        expected_on = resumed.evaluate(0, strength=1)
+        native_row = resumed.game.rows[0].row
+    assert not torch.equal(expected_off, expected_on)
+    assert raw["specification"]["configuration"]["architecture"]["rank"] == 16
+    assert full["payload"]["game"]["config"]["pg_version"] == "0.16.2"
+    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: TinyRuntime())
+    with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
+                        options={"model_dir":str(tmp_path)}) as session:
+        request = dict(latent=native_row.latent, embedding=native_row.neutral["embeds"],
+                       text_ids=native_row.neutral["text_ids"], timestep=native_row.timestep)
+        torch.testing.assert_close(session.response(strength=0, **request), expected_off)
+        torch.testing.assert_close(session.response(strength=1, **request), expected_on)
