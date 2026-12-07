@@ -5,9 +5,18 @@ from particle_sliders.inference import open_inference
 from klein_sliders import anima_v2
 from conftest import TinyRuntime
 from particle_sliders.lifecycle import SessionConfig
-from klein_sliders.formulation import HISTORICAL
+from klein_sliders.formulation import BACKEND, HISTORICAL, training_config
 from klein_sliders import open_training
 from test_lifecycle import equal, make_cache
+
+
+def test_archived_policy_requires_resume():
+    fresh = {"backend": HISTORICAL, "options": {}}
+    assert training_config(fresh)["backend"] == BACKEND
+    archived = dict(fresh, options={"pg_version": "0.16.0"})
+    with pytest.raises(ValueError, match="resume an archived training checkpoint"):
+        training_config(archived)
+    assert training_config(archived, resuming=True) == archived
 
 
 @pytest.mark.parametrize("runtime,side", [(8,4),(128,9)], indirect=["runtime"], ids=["small", "large-penalty"])
