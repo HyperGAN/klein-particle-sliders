@@ -136,7 +136,7 @@ def main(argv=None):
         return
 
     from .formulation import BACKEND as FRESH_BACKEND, training_config
-    raw_config = training_config(json.loads(Path(args.config).read_text()))
+    raw_config = training_config(json.loads(Path(args.config).read_text()), resuming=args.resume is not None)
     if raw_config["backend"] != FRESH_BACKEND:
         validate_source_profile(raw_config["options"])
     from particle_sliders.lifecycle import SessionConfig

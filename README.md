@@ -3,11 +3,11 @@
 
 ## Fresh training
 
-New FLUX.2 Klein base 4B runs use `anima-2b-v2` with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
+New FLUX.2 Klein base 4B runs use the shared paired recipe with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
 
 The critic scores the native patchified velocity field by spatial position. Double-stream image and text attention receive Q/K/V/O branches. In single-stream attention, Q, K and V use independent output slices and O consumes the attention part of the fused input. The parallel MLP stays frozen.
 
-The shipped config selects `flux2_klein_anima_v2`. Set its model/cache locations and the digest printed by the cache command. A new `flux2_klein` config without an explicit historical ParticleGAN policy also selects this formulation. The Python entry is `klein_sliders.open_training(config, resume=...)`.
+Set the model and cache locations in the shipped config and include the digest printed by the cache command. The trainer chooses the recipe automatically. The Python entry is `klein_sliders.open_training(config, resume=...)`.
 
 The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU probe also verified that native OFF and fresh ON match the original frozen model bit-for-bit. A controlled change to the last attention output produced a nonzero velocity change. The [transfer receipt](docs/anima-v2-transfer.json) records the per-profile values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the pinned model directory. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f460a461da72f017c53b9352d4f7a3c56dcdc09c`.
 
