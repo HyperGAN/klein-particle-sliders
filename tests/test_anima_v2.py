@@ -42,7 +42,7 @@ def test_native_winner_step_restore_and_raw(tmp_path, bound, runtime, side, monk
         native_row = resumed.game.rows[0].row
     assert not torch.equal(expected_off, expected_on)
     assert raw["specification"]["configuration"]["architecture"]["rank"] == 16
-    assert full["payload"]["game"]["config"]["pg_version"] == "0.16.2"
+    assert full["payload"]["game"]["config"]["pg_version"] == "0.17.0"
     monkeypatch.setattr(anima_v2, "load_runtime", lambda _: TinyRuntime(channels))
     with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
                         options={"model_dir":str(tmp_path)}) as session:
