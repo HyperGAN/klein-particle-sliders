@@ -3,13 +3,15 @@
 
 ## Fresh training
 
-New FLUX.2 Klein base 4B runs use the shared paired recipe with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
+New FLUX.2 Klein base 4B runs use the shared paired recipe with ParticleGAN 0.17.0, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
 
 The critic scores the native patchified velocity field by spatial position. Double-stream image and text attention receive Q/K/V/O branches. In single-stream attention, Q, K and V use independent output slices and O consumes the attention part of the fused input. The parallel MLP stays frozen.
 
 Set the model and cache locations in the shipped config and include the digest printed by the cache command. The trainer chooses the recipe automatically. The Python entry is `klein_sliders.open_training(config, resume=...)`.
 
 The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU probe also verified that native OFF and fresh ON match the original frozen model bit-for-bit. A controlled change to the last attention output produced a nonzero velocity change. The [transfer receipt](docs/anima-v2-transfer.json) records the per-profile values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the pinned model directory. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f460a461da72f017c53b9352d4f7a3c56dcdc09c`.
+
+The previous paired runtime admitted source-bound ParticleGAN 0.16.2 FULL and RAW packets. Use its pinned source for those packets. [ParticleGAN 0.16.2 Klein source](https://github.com/HyperGAN/klein-particle-sliders/tree/a6e1427900f42ba8bce55a3c0e5937a6ea469632)
 
 ## Historical product profiles and results
 
@@ -49,7 +51,7 @@ The first recipe learns **neutral → soft diffuse lighting** at strengths 0..1.
 
 ## Architecture
 
-Dependency direction is this product → pinned `particle-sliders-core` → released ParticleGAN 0.16.0. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
+The current package pins the shared core source and released ParticleGAN 0.17.0. Archived FULL checkpoints use their original source and wheel. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
 
 Adapters follow Anima's rank-8 routed-branch structure, calling the shared `winning_formulation().bridge()` and exposing the actual 128×4 particle parameter to the shared game's prior. Klein targets are double-stream attention Q/K/V/output and single-stream fused QKV/MLP-input/output projections. Text conditioning and the pretrained transformer stay frozen; adapter leaves and the spatial field critic are FP32. This is a new source/policy cohort, not an adoption of Anima checkpoints or its quality receipts. It uses the core's native `FieldCritic`, not Anima's historical global-mix error critic.
 
@@ -68,7 +70,7 @@ CUDA_VISIBLE_DEVICES='' .venv/bin/python -m pytest -q
 .venv/bin/klein-slider plan --config configs/diffuse-light.json
 ```
 
-Dependencies are exact source pins in `pyproject.toml` and `backend.lock.json`. The core is installed from its repository subdirectory at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`, not an assumed PyPI release. Fresh training uses [ParticleGAN 0.16.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0) with its stock Unified v17 formulation and RAW weights. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
+The current source pins are in `pyproject.toml`. The archival `backend.lock.json` identifies the previous 0.16.0 core and ParticleGAN source environment. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
 
 ## Historical first-qualification commands (do not repeat completed work)
 
