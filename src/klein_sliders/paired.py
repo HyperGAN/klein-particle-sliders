@@ -12,9 +12,9 @@ import math
 import torch
 from particle_sliders.anima_v2_attachment import ProjectionSlice
 from particle_sliders.backends import FrozenResponseAdapter, bind_native_gradient_checkpointing
-from particle_sliders.field_critic import seed_initialization_rng
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
 from particle_sliders.lifecycle import Binding, native_cleanup
+from particle_sliders.paired_profiles import seeded
 from particle_sliders.restoration import _restore_all
 from .cache import CachedResponses
 from .contracts import PROTOCOL, file_hash
@@ -116,8 +116,7 @@ class PairedProfile:
             source = CachedResponses(options["cache_dir"], runtime, options["cache_index_sha256"])
             rows = self.attachment.PairedFieldRows(source, channel_axis=1)
             devices = [] if runtime.device.type == "cpu" else [runtime.device.index]
-            with torch.random.fork_rng(devices=devices):
-                seed_initialization_rng(options.get("seed", 7), devices)
+            with seeded(options.get("seed", 7), devices):
                 adapter, backend = self.attach(runtime, shape, training=True)
                 critic = self.critic_class(rows.response_shape[1], channel_axis=1).to(runtime.device)
                 game = self.attachment.paired_native_game(backend, adapter, rows, critic, construction,
