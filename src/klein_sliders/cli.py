@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .contracts import (MODEL, MODEL_REVISION, CORE_REVISION, DIFFUSERS_REVISION,
-                        PROTOCOL, WEIGHT_POLICY, SOURCE_PROFILE, INITIALIZATION_POLICY, file_hash, load_pairs, validate_source_profile)
+                        PROTOCOL, WEIGHT_POLICY, SOURCE_PROFILE, INITIALIZATION_POLICY, file_hash, load_pairs, validate_source_profile, validate_weight_policy)
 
 
 def _discard_uncheckpointed_metrics(path, completed):
@@ -76,6 +76,8 @@ def main(argv=None):
 
     if args.command == "plan":
         config = json.loads(Path(args.config).read_text())
+        # Weight averaging is refused for every backend before any routing or import.
+        validate_weight_policy(config["options"])
         from .formulation import CYCLE28_PROFILE, JOINT2_BACKEND, PAIRED_BACKENDS, PROFILE, training_config
         config = training_config(config)
         options = config["options"]
@@ -137,7 +139,9 @@ def main(argv=None):
         return
 
     from .formulation import PAIRED_BACKENDS, training_config
-    raw_config = training_config(json.loads(Path(args.config).read_text()), resuming=args.resume is not None)
+    raw_config = json.loads(Path(args.config).read_text())
+    validate_weight_policy(raw_config["options"])
+    raw_config = training_config(raw_config, resuming=args.resume is not None)
     if raw_config["backend"] not in PAIRED_BACKENDS:
         validate_source_profile(raw_config["options"])
     from particle_sliders.lifecycle import SessionConfig
