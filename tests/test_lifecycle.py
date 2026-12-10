@@ -277,7 +277,7 @@ def test_initialization_failure_unhooks_borrowed_native_without_optimizer(tmp_pa
 
 def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monkeypatch):
     import shutil
-    from klein_sliders import anima_v2, cli
+    from klein_sliders import cli, paired
     from klein_sliders.formulation import BACKEND
 
     cache, index_sha = make_cache(tmp_path, bound)
@@ -288,7 +288,7 @@ def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monke
     config_path.write_text(json.dumps(config.as_dict()))
     output = tmp_path / "run"
     command = ["train", "--config", str(config_path), "--output", str(output)]
-    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: TinyRuntime())
+    monkeypatch.setattr(paired, "load_runtime", lambda _: TinyRuntime())
 
     cli.main(command + ["--stop-after", "1"])
     full, raw, metrics = (output / name for name in ("training.pt", "native-inference.pt", "metrics.jsonl"))

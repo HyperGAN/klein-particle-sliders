@@ -1,6 +1,6 @@
 {
-  "backend": "flux2_klein_anima_v2",
-  "cohort": "klein-base4b-diffuse-light-anima-v2",
+  "backend": "flux2_klein_joint2",
+  "cohort": "klein-base4b-diffuse-light-joint2",
   "options": {
     "model_dir": "models/klein-base4b",
     "cache_dir": "cache/diffuse-light",
