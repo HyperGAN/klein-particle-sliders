@@ -76,11 +76,12 @@ def main(argv=None):
 
     if args.command == "plan":
         config = json.loads(Path(args.config).read_text())
-        from .formulation import BACKEND as FRESH_BACKEND, training_config
+        from .formulation import CYCLE28_PROFILE, JOINT2_BACKEND, PAIRED_BACKENDS, PROFILE, training_config
         config = training_config(config)
         options = config["options"]
-        if config["backend"] == FRESH_BACKEND:
-            print(json.dumps(dict(model=MODEL, model_revision=MODEL_REVISION, formulation="anima-2b-v2",
+        if config["backend"] in PAIRED_BACKENDS:
+            profile = PROFILE if config["backend"] == JOINT2_BACKEND else CYCLE28_PROFILE
+            print(json.dumps(dict(model=MODEL, model_revision=MODEL_REVISION, formulation=profile,
                 selection="raw", ema_decay=None, config=config, pretrained_qualified=False), indent=2))
             return
         validate_source_profile(options)
@@ -135,9 +136,9 @@ def main(argv=None):
             runtime.close()
         return
 
-    from .formulation import BACKEND as FRESH_BACKEND, training_config
+    from .formulation import PAIRED_BACKENDS, training_config
     raw_config = training_config(json.loads(Path(args.config).read_text()), resuming=args.resume is not None)
-    if raw_config["backend"] != FRESH_BACKEND:
+    if raw_config["backend"] not in PAIRED_BACKENDS:
         validate_source_profile(raw_config["options"])
     from particle_sliders.lifecycle import SessionConfig
     from filelock import FileLock

@@ -1,6 +1,10 @@
 """Select an architecture for a new config without importing native dependencies."""
-PROFILE = "anima-2b-v2"
-BACKEND = "flux2_klein_anima_v2"
+PROFILE = "particle-joint2-r16-v1"
+CYCLE28_PROFILE = "anima-2b-v2"
+JOINT2_BACKEND = "flux2_klein_joint2"
+CYCLE28_BACKEND = "flux2_klein_anima_v2"
+BACKEND = JOINT2_BACKEND
+PAIRED_BACKENDS = (JOINT2_BACKEND, CYCLE28_BACKEND)
 HISTORICAL = "flux2_klein"
 
 

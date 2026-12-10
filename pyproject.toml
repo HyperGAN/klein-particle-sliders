@@ -11,7 +11,7 @@ license = {file = "LICENSE"}
 dependencies = [
   "particlegan==0.17.0",
   "filelock>=3",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@123a1c9f7d37f85d3098b4735a225f8c3a0e6a26#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@81cd83fc80f8518b1f8a2ea3ee9d93ac8005af28#subdirectory=packages/particle-sliders-core",
   "diffusers @ git+https://github.com/huggingface/diffusers.git@35087a644038eb531f48581708d4763044cb4852",
   "transformers==5.22.1", "accelerate==1.15.0", "safetensors==0.8.0",
 ]
@@ -26,10 +26,12 @@ klein-slider = "klein_sliders.cli:main"
 [project.entry-points."particle_sliders.image_backends"]
 flux2_klein = "klein_sliders.lifecycle:BACKEND"
 flux2_klein_anima_v2 = "klein_sliders.anima_v2:BACKEND"
+flux2_klein_joint2 = "klein_sliders.joint2:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 flux2_klein = "klein_sliders.lifecycle:NATIVE_BACKEND"
 flux2_klein_anima_v2 = "klein_sliders.anima_v2:NATIVE_BACKEND"
+flux2_klein_joint2 = "klein_sliders.joint2:NATIVE_BACKEND"
 
 [project.entry-points."particle_sliders.merge_backends"]
 flux-2-klein = "klein_sliders.merge:merge"
