@@ -76,6 +76,15 @@ def load_runtime(options):
                          device=options.get("device", "cpu"), precision=options.get("base_precision", "bfloat16"))
 
 
+def _function(method):
+    """Core fingerprints an inference factory by its function's source file; a bound method has none."""
+
+    def call(*args, **kwargs):
+        return method(*args, **kwargs)
+
+    return call
+
+
 class PairedProfile:
     """One installed native Klein backend for a core paired profile module and its attachment."""
 
@@ -83,7 +92,7 @@ class PairedProfile:
         self.name, self.profile, self.attachment = name, profile, attachment
         self.adapter_class, self.critic_class = adapter_class, critic_class
         self.native_backend = InferenceBackend(name, replace(INFERENCE_CAPABILITIES, generator_arm="routed_particle_gan"),
-                                               self.prepare_inference, self.validate_inference,
+                                               _function(self.prepare_inference), _function(self.validate_inference),
                                                preflight=preflight_inference)
         self.backend = Backend(name, CAPABILITIES, self.prepare, validate)
 
