@@ -39,19 +39,28 @@ class RawWeightPolicy(unittest.TestCase):
             self.assertFalse((root / "run").exists())
 
     def test_raw_plan_declares_policy_without_allocating(self):
+        from klein_sliders.formulation import BACKEND, PROFILE
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            config = root / "raw.json"
-            config.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
-                options=dict(ema_decay=None, model_dir=str(root / "model"), cache_dir=str(root / "cache"), pg_version="0.16.0", pg_source_profile="release-0.16.0", initialization_policy=INITIALIZATION_POLICY))))
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
-                main(["plan", "--config", str(config)])
+            # Archived explicit-cohort configs are resume-only; fresh plans use the built-in recipe.
+            archived = root / "archived.json"
+            archived.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
+                options=dict(ema_decay=None, model_dir=str(root / "model"), cache_dir=str(root / "cache"), pg_version="0.17.0", pg_source_profile="release-0.17.0", initialization_policy=INITIALIZATION_POLICY))))
+            with patch.dict(sys.modules, {"particle_sliders.lifecycle": None, "torch": None}):
+                with self.assertRaisesRegex(ValueError, "resume an archived training checkpoint"):
+                    main(["plan", "--config", str(archived)])
+                config = root / "raw.json"
+                config.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
+                    options=dict(ema_decay=None, model_dir=str(root / "model"), cache_dir=str(root / "cache")))))
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    main(["plan", "--config", str(config)])
             plan = json.loads(output.getvalue())
-            self.assertEqual(plan["weight_policy"], WEIGHT_POLICY)
             self.assertEqual(plan["selection"], "raw")
-            self.assertFalse(plan["staged_model"])
-            self.assertFalse(plan["frozen_cache"])
+            self.assertIsNone(plan["ema_decay"])
+            self.assertEqual(plan["formulation"], PROFILE)
+            self.assertEqual(plan["config"]["backend"], BACKEND)
+            self.assertFalse(plan["pretrained_qualified"])
 
     def test_cli_passes_raw_selection_to_export(self):
         # Explicit CLI stub: this does not train, construct a game or export a native artifact.
@@ -59,7 +68,7 @@ class RawWeightPolicy(unittest.TestCase):
         class Config:
             @classmethod
             def from_dict(cls, value):
-                item = cls(); item.value = value; return item
+                item = cls(); item.value = value; item.backend = value["backend"]; return item
             def as_dict(self):
                 return self.value
         class Session:
@@ -71,14 +80,15 @@ class RawWeightPolicy(unittest.TestCase):
         shared = ModuleType("particle_sliders.lifecycle")
         shared.SessionConfig = Config
         shared.read_packet = lambda path: None
-        product = ModuleType("klein_sliders.lifecycle")
+        # Fresh configs route to the built-in paired recipe backend.
+        product = ModuleType("klein_sliders.joint2")
         product.open_training = lambda config, resume=None: Session()
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); config = root / "raw.json"
             config.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
-                                               options=dict(ema_decay=None, pg_version="0.16.0", pg_source_profile="release-0.16.0", initialization_policy=INITIALIZATION_POLICY))))
+                                               options=dict(ema_decay=None))))
             with patch.dict(sys.modules, {"particle_sliders.lifecycle": shared,
-                                          "klein_sliders.lifecycle": product}), contextlib.redirect_stdout(io.StringIO()):
+                                          "klein_sliders.joint2": product}), contextlib.redirect_stdout(io.StringIO()):
                 main(["train", "--config", str(config), "--output", str(root / "run")])
         self.assertEqual(exports, ["raw"])
 
@@ -99,10 +109,10 @@ class RawWeightPolicy(unittest.TestCase):
 
     def test_new_cohort_policy_is_explicit_before_filesystem_or_native_import(self):
         for options in ({}, {"pg_version": "99.0.0"},
-                        {"pg_version": "0.16.0", "pg_source_profile": "release-0.16.0"}):
-            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "new ParticleGAN 0.16.0"):
+                        {"pg_version": "0.17.0", "pg_source_profile": "release-0.17.0"}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "new ParticleGAN 0.17.0"):
                 validate_source_profile(options)
-        validate_source_profile(dict(pg_version="0.16.0", pg_source_profile="release-0.16.0",
+        validate_source_profile(dict(pg_version="0.17.0", pg_source_profile="release-0.17.0",
                                      initialization_policy=INITIALIZATION_POLICY, ema_decay=None))
 
     def test_exact_common_rate_literals_and_omission(self):
@@ -119,7 +129,7 @@ class RawWeightPolicy(unittest.TestCase):
             root = Path(temporary); cache = root / "index.json"; cache.write_text("{}")
             from klein_sliders.contracts import file_hash
             options = dict(model_dir=str(root), cache_dir=str(root), cache_index_sha256=file_hash(cache),
-                           pg_version="0.16.0", pg_source_profile="release-0.16.0",
+                           pg_version="0.17.0", pg_source_profile="release-0.17.0",
                            initialization_policy=INITIALIZATION_POLICY, **wanted)
             validate_options(options)  # Real full option validator, no native imports.
 

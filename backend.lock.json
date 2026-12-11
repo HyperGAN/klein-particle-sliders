@@ -8,16 +8,16 @@
   },
   "core": {
     "repository": "https://github.com/HyperGAN/particle-sliders",
-    "revision": "317e0c1c1a234db5d440ab3fad97f50b62e0a04b",
+    "revision": "0f72a7fdb1364dacead7807a03224cee807d760d",
     "package": "particle-sliders-core",
-    "version": "0.16.0",
+    "version": "0.17.0",
     "subdirectory": "packages/particle-sliders-core"
   },
   "engine": {
     "package": "particlegan",
-    "version": "0.16.0",
-    "profile": "release-0.16.0",
-    "wheel_sha256": "cd67048585fe310838982784bf3ef78a486d83038373927a01d37e2eeb3814e6"
+    "version": "0.17.0",
+    "profile": "release-0.17.0",
+    "wheel_sha256": "5d52129818c3ebca9a89b74721da794176b29aa06a7e7e54dfe605c969b8924d"
   },
   "native": {
     "diffusers_revision": "35087a644038eb531f48581708d4763044cb4852",
@@ -41,7 +41,7 @@
   "remote": {
     "repository": "https://github.com/HyperGAN/klein-particle-sliders",
     "visibility": "public",
-    "scope": "source only; explicit new ParticleGAN 0.16.0 RAW/fresh-init cohort"
+    "scope": "source only; explicit new ParticleGAN 0.17.0 RAW/fresh-init cohort"
   },
   "source_profile": "klein-engine-fresh-scoped-init-v2",
   "initialization_policy": "klein-kaiming-RMS-QR-zero-up-bank-R2-std1-v1"
