@@ -9,9 +9,9 @@ description = "Native routed Particle Sliders for FLUX.2 Klein base 4B"
 requires-python = ">=3.11,<3.15"
 license = {file = "LICENSE"}
 dependencies = [
-  "particlegan==0.17.0",
+  "particlegan==0.18.0",
   "filelock>=3",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@461117f6e1a7ff63d7c0626e742fda5c24e855df#subdirectory=packages/particle-sliders-core",
   "diffusers @ git+https://github.com/huggingface/diffusers.git@35087a644038eb531f48581708d4763044cb4852",
   "transformers==5.22.1", "accelerate==1.15.0", "safetensors==0.8.0",
 ]
