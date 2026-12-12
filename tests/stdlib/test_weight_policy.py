@@ -45,7 +45,7 @@ class RawWeightPolicy(unittest.TestCase):
             # Archived explicit-cohort configs are resume-only; fresh plans use the built-in recipe.
             archived = root / "archived.json"
             archived.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
-                options=dict(ema_decay=None, model_dir=str(root / "model"), cache_dir=str(root / "cache"), pg_version="0.17.0", pg_source_profile="release-0.17.0", initialization_policy=INITIALIZATION_POLICY))))
+                options=dict(ema_decay=None, model_dir=str(root / "model"), cache_dir=str(root / "cache"), pg_version="0.18.0", pg_source_profile="release-0.18.0", initialization_policy=INITIALIZATION_POLICY))))
             with patch.dict(sys.modules, {"particle_sliders.lifecycle": None, "torch": None}):
                 with self.assertRaisesRegex(ValueError, "resume an archived training checkpoint"):
                     main(["plan", "--config", str(archived)])
@@ -109,10 +109,10 @@ class RawWeightPolicy(unittest.TestCase):
 
     def test_new_cohort_policy_is_explicit_before_filesystem_or_native_import(self):
         for options in ({}, {"pg_version": "99.0.0"},
-                        {"pg_version": "0.17.0", "pg_source_profile": "release-0.17.0"}):
-            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "new ParticleGAN 0.17.0"):
+                        {"pg_version": "0.18.0", "pg_source_profile": "release-0.18.0"}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "new ParticleGAN 0.18.0"):
                 validate_source_profile(options)
-        validate_source_profile(dict(pg_version="0.17.0", pg_source_profile="release-0.17.0",
+        validate_source_profile(dict(pg_version="0.18.0", pg_source_profile="release-0.18.0",
                                      initialization_policy=INITIALIZATION_POLICY, ema_decay=None))
 
     def test_exact_common_rate_literals_and_omission(self):
@@ -129,7 +129,7 @@ class RawWeightPolicy(unittest.TestCase):
             root = Path(temporary); cache = root / "index.json"; cache.write_text("{}")
             from klein_sliders.contracts import file_hash
             options = dict(model_dir=str(root), cache_dir=str(root), cache_index_sha256=file_hash(cache),
-                           pg_version="0.17.0", pg_source_profile="release-0.17.0",
+                           pg_version="0.18.0", pg_source_profile="release-0.18.0",
                            initialization_policy=INITIALIZATION_POLICY, **wanted)
             validate_options(options)  # Real full option validator, no native imports.
 

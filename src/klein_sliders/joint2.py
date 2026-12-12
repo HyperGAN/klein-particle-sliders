@@ -2,7 +2,7 @@
 
 Shared-net rank-16 branches on every attention projection with one shared
 width-384 mixing net and the 256x4 bank, the joint2 comparator critic and
-Joint2Game, on ParticleGAN 0.17.0 unified_v17.
+Joint2Game, on ParticleGAN 0.18.0 unified_v20.
 """
 from particle_sliders import joint2 as _profile
 from particle_sliders import joint2_attachment as _attachment

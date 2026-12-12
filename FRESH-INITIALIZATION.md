@@ -3,7 +3,7 @@
 > Note: this records the archived `flux2_klein` source profile; fresh runs now use the joint2 winner (`particle-joint2-r16-v1`, backend `flux2_klein_joint2`), initialized by core `joint2.initialize_fresh`. See README.md.
 
 This source profile pins shared core main merge
-`317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and uses its public
+`e61aea24da8bbc427b04c779f0d628afd45303ed` and uses its public
 `initialize_fresh_components` helper. Existing ParticleGAN 0.11.1 artifacts use their original loader and source pin.
 The new config, source profile and complete initialization receipt participate in
 training/export identities. Old18-test evidence is retained unchanged.
