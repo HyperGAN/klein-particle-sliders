@@ -6,9 +6,9 @@ import math
 
 MODEL = "black-forest-labs/FLUX.2-klein-base-4B"
 MODEL_REVISION = "a3b4f4849157f664bdbc776fd7453c2783562f4d"
-CORE_REVISION = "d19d573645001a4bdffebe933d79911319965d21"
-PG_VERSION = "0.17.0"
-PG_SOURCE_PROFILE = "release-0.17.0"
+CORE_REVISION = "e61aea24da8bbc427b04c779f0d628afd45303ed"
+PG_VERSION = "0.18.0"
+PG_SOURCE_PROFILE = "release-0.18.0"
 DIFFUSERS_REVISION = "35087a644038eb531f48581708d4763044cb4852"
 NATIVE_SOURCE_HASHES = {
     "pipeline_flux2_klein.py": "8afefd06451d2bed0f34b59e930e60383c6a47fc8cebbec74ea30bfcdc7b79a9",
@@ -84,7 +84,7 @@ def validate_source_profile(options):
     validate_weight_policy(options)
     if (options.get("pg_version") != PG_VERSION or options.get("pg_source_profile") != PG_SOURCE_PROFILE
             or options.get("initialization_policy") != INITIALIZATION_POLICY):
-        raise ValueError("explicit new ParticleGAN 0.17.0/scoped-initialization cohort required; historical packets retain original source")
+        raise ValueError("explicit new ParticleGAN 0.18.0/scoped-initialization cohort required; historical packets retain original source")
 
 
 def rate_overrides(options):

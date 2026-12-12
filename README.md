@@ -3,7 +3,7 @@
 
 ## Fresh training
 
-New FLUX.2 Klein base 4B runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux2_klein_joint2`), with Particle Sliders Core 0.17.0, ParticleGAN 0.17.0, `unified_v17`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` configs and packets (`flux2_klein_anima_v2`: cycle28 width-96 branches and the paired-form critic) keep RAW inference unchanged; their FULLs resume with the product revision that wrote them.
+New FLUX.2 Klein base 4B runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux2_klein_joint2`), with Particle Sliders Core 0.18.0, ParticleGAN 0.18.0, `unified_v20`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` configs and packets (`flux2_klein_anima_v2`: cycle28 width-96 branches and the paired-form critic) keep RAW inference unchanged; their FULLs resume with the product revision that wrote them.
 
 The critic scores the native patchified velocity field by spatial position. Double-stream image and text attention receive Q/K/V/O branches. In single-stream attention, Q, K and V use independent output slices and O consumes the attention part of the fused input. The parallel MLP stays frozen.
 
@@ -51,7 +51,7 @@ The first recipe learns **neutral → soft diffuse lighting** at strengths 0..1.
 
 ## Architecture
 
-The current package pins the shared core source and released ParticleGAN 0.17.0. Archived FULL checkpoints use their original source and wheel. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
+The current package pins the shared core source and released ParticleGAN 0.18.0. Archived FULL checkpoints use their original source and wheel. The product owns native model loading, frozen teacher data, Klein latent/position geometry and adapter hooks. The shared core owns all GAN objectives, regularizers, optimizer laws, sampling, raw-weight training/resume packets and native inference exports. There is no copied GAN trainer.
 
 Adapters follow Anima's rank-8 routed-branch structure, calling the shared `winning_formulation().bridge()` and exposing the actual 128×4 particle parameter to the shared game's prior. Klein targets are double-stream attention Q/K/V/output and single-stream fused QKV/MLP-input/output projections. Text conditioning and the pretrained transformer stay frozen; adapter leaves and the spatial field critic are FP32. This is a new source/policy cohort, not an adoption of Anima checkpoints or its quality receipts. It uses the core's native `FieldCritic`, not Anima's historical global-mix error critic.
 
@@ -70,7 +70,7 @@ CUDA_VISIBLE_DEVICES='' .venv/bin/python -m pytest -q
 .venv/bin/klein-slider plan --config configs/diffuse-light.json
 ```
 
-The current source pins are in `pyproject.toml`. The archival `backend.lock.json` identifies the previous 0.16.0 core and ParticleGAN source environment. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
+The current source pins are in `pyproject.toml`. The `backend.lock.json` file identifies the 0.18.0 core and ParticleGAN environment. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
 
 ## Historical first-qualification commands (do not repeat completed work)
 
@@ -136,7 +136,7 @@ This returns a native velocity field. The separate finished-image renderer below
 
 Source code is MIT, with the upstream Anima notice preserved in `LICENSE` and attribution in `NOTICE`. The pretrained model is separately Apache 2.0. Model weights are neither included nor published. This is an independent integration and does not imply Black Forest Labs endorsement.
 
-- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b/packages/particle-sliders-core)
+- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/e61aea24da8bbc427b04c779f0d628afd45303ed/packages/particle-sliders-core)
 - [Anima routed-branch reference](https://github.com/HyperGAN/anima-particle-sliders/blob/c018f32759f49a05c2360a04b4a83924a6851913/lumen_studio/particles.py)
 - [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/35087a644038eb531f48581708d4763044cb4852/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
 
