@@ -136,7 +136,7 @@ This returns a native velocity field. The separate finished-image renderer below
 
 Source code is MIT, with the upstream Anima notice preserved in `LICENSE` and attribution in `NOTICE`. The pretrained model is separately Apache 2.0. Model weights are neither included nor published. This is an independent integration and does not imply Black Forest Labs endorsement.
 
-- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/e61aea24da8bbc427b04c779f0d628afd45303ed/packages/particle-sliders-core)
+- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/9700a8efb031fb0f52380578ab9a4ec8e9c1393a/packages/particle-sliders-core)
 - [Anima routed-branch reference](https://github.com/HyperGAN/anima-particle-sliders/blob/c018f32759f49a05c2360a04b4a83924a6851913/lumen_studio/particles.py)
 - [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/35087a644038eb531f48581708d4763044cb4852/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
 

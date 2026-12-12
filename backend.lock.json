@@ -8,7 +8,7 @@
   },
   "core": {
     "repository": "https://github.com/HyperGAN/particle-sliders",
-    "revision": "e61aea24da8bbc427b04c779f0d628afd45303ed",
+    "revision": "9700a8efb031fb0f52380578ab9a4ec8e9c1393a",
     "package": "particle-sliders-core",
     "version": "0.18.0",
     "subdirectory": "packages/particle-sliders-core"
