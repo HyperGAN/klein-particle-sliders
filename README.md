@@ -1,6 +1,20 @@
 # Klein Particle Sliders
 
 
+## Faster teacher preparation
+
+On an admitted CUDA worker, add `--encode-on-device` to the `cache` command.
+The text encoder stays on the selected GPU alongside the transformer until
+the runtime closes. The VAE remains on the host during preparation. The
+default keeps the text encoder on the CPU. Python callers can use
+`NativeRuntime(..., encoder=True, encoder_on_device=True, device="cuda:0")`.
+The cache index records the encoder device for accelerated jobs.
+Regenerate the cache and use its printed digest when changing this option.
+BF16 encodings can differ across devices.
+
+See [the measured fit and render limits](MEMORY.md#measured-local-256-px-sessions)
+for 256 px jobs. Budget memory for the saved-slider renders too.
+
 ## Fresh training
 
 New FLUX.2 Klein base 4B runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux2_klein_joint2`), with Particle Sliders Core 0.18.0, ParticleGAN 0.18.0, `unified_v20`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` configs and packets (`flux2_klein_anima_v2`: cycle28 width-96 branches and the paired-form critic) keep RAW inference unchanged; their FULLs resume with the product revision that wrote them.
