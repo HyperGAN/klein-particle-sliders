@@ -56,3 +56,21 @@ def test_paired_trial(t):
             {key: row[key]["pixels_sha256"] for key in ("control", "active")}
             for row in t["held"]
         ]
+
+
+def test_same_panel_dose_comparison_after_clean_reload():
+    from statistics import mean
+
+    trials = [t for t in DATA["trials"] if "external_replay" in t]
+    assert trials
+    for trial in trials:
+        assert trial["active_strength"] == 0.5
+        full = trial["external_replay"]["full"]
+        assert len(full) == len(trial["held"]) == 3
+        assert all(a["strength"] == 1 and len(bytes.fromhex(a["pixels_sha256"])) == 32 for a in full)
+        assert all(r["active"]["relative_drop_pct"] > 0 for r in trial["held"])
+        assert mean(r["active"]["relative_drop_pct"] for r in trial["held"]) >= 5
+        for name in ("active", "control"):
+            assert mean(r[name]["subject_clip"] for r in trial["held"]) >= 0.28
+        assert mean(r["active"]["image_cosine"] for r in trial["held"]) >= 0.90
+        assert mean(r["image_cosine"] for r in full) < 0.90
