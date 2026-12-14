@@ -43,6 +43,8 @@ def main(argv=None):
     cache.add_argument("--pairs", required=True)
     cache.add_argument("--output", required=True)
     cache.add_argument("--device", choices=["cpu", "cuda:0", "cuda:1"], required=True)
+    cache.add_argument("--encode-on-device", action="store_true",
+                       help="keep the frozen text encoder on the selected CUDA device through cache creation")
     cache.add_argument("--size", type=int, default=512)
     cache.add_argument("--steps", type=int, default=8)
     cache.add_argument("--seeds", type=int, nargs="+", default=[7, 19])
@@ -125,7 +127,8 @@ def main(argv=None):
         from .native import NativeRuntime
         from .adapter import ParticleAdapter
         from .cache import prepare_cache
-        runtime = NativeRuntime(args.model_dir, device=args.device, encoder=True)
+        runtime = NativeRuntime(args.model_dir, device=args.device, encoder=True,
+                                encoder_on_device=args.encode_on_device)
         adapter = None
         try:
             adapter = ParticleAdapter(runtime.transformer).to(runtime.device)

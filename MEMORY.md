@@ -85,3 +85,38 @@ rows are in [docs/memory/inputs.json](docs/memory/inputs.json).
 | Conditioning / teacher preparation | 11.219 → 12 | 28.087 → 32 |
 
 The detailed host terms and per-device arithmetic are included in the machine-readable inputs.
+
+## Measured local 256 px sessions
+
+These [hardware and image records](docs/local-image-boxes.json) cover a
+guarded RTX A6000, BF16, one worker, no swap, 24 Joint2 updates at batch two
+and a three-step trajectory for each of four prompt pairs. Every run prepared
+fresh teachers. Replay includes export checks, loading the saved RAW in the
+same worker, three held-out 20-step CFG 1 renders at each of strengths zero
+and one, and three fully detached renders. The two columns for time to
+first update and teacher creation overlap the total.
+
+| Text encoder | CPU | RAM limit | PyTorch limit | Teacher creation | First update | Fit and export | Replay | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 2 | 12 GiB | 20 GiB | 388.41 s | 472.59 s | 115.31 s | 23.38 s | 603.97 s |
+| CUDA | 2 | 12 GiB | 20 GiB | 14.01 s | 123.22 s | 105.76 s | 18.63 s | 240.30 s |
+| CUDA, NVMe | 1 | 3 GiB | 16 GiB | 12.34 s | 74.31 s | 114.78 s | 19.80 s | 201.60 s |
+
+The first two trials use the same storage and resource limits. The smaller
+trial also changes storage. Copying 18 verified files to NVMe took 68.18 s
+once, outside the worker. Including this copy gives 142.49 s to the first
+update and 269.78 s to the last image. This is a local host and allocator
+limit on a 48 GiB board. The smallest trial sampled 16,172 MiB of device use
+including non-allocator overhead. A physical 16 GiB card has little headroom
+and has not been tested. Keep the larger-resolution planning values separate.
+
+With default CPU encoding the allocator reserved 8,046 MiB at fit time and
+15,726 MiB for inference. With on-device encoding the two-CPU worker reserved
+15,776 MiB and 15,842 MiB respectively. A fit-only limit would have missed
+the peak. The one-CPU worker completed both phases with a 16 GiB allocator cap.
+
+The three unhooked outputs matched zero strength byte for byte on every run.
+All three scenes lost color, about 80–81% on average, but also lost subject
+detail. Mean CLIP image similarity was 0.825–0.835, below the 0.90 threshold.
+This is evidence of steering with content drift. It does not qualify the
+full-strength slider for preserving content.
