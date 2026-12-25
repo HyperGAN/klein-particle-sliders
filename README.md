@@ -25,6 +25,8 @@ Set the model and cache locations in the shipped config and include the digest p
 
 The random tiny native CPU test in `tests/test_anima_v2.py` runs for both the joint2 and the archived anima-2b-v2 backends. It performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU probe, which predates the joint2 port and used the anima-2b-v2 profile, also verified that native OFF and fresh ON match the original frozen model bit-for-bit. A controlled change to the last attention output produced a nonzero velocity change. The [transfer receipt](docs/anima-v2-transfer.json) records the per-profile values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the pinned model directory. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f460a461da72f017c53b9352d4f7a3c56dcdc09c`.
 
+The current environment uses the released Diffusers 0.43.0, Transformers 5.27.1 and Accelerate 1.16.0. Those versions are part of the saved model identity, so teacher caches, FULLs and RAW exports made with Diffusers `35087a64` and Transformers 5.22.1 still need [product revision `2c895781`](https://github.com/HyperGAN/klein-particle-sliders/tree/2c895781546e24de1c4df7283ed959c6e8be261c), installed with the PyTorch version that wrote them: the identity records it too, and `pyproject.toml` does not pin it.
+
 The previous paired runtime admitted source-bound ParticleGAN 0.16.2 FULL and RAW packets. Use its pinned source for those packets. [ParticleGAN 0.16.2 Klein source](https://github.com/HyperGAN/klein-particle-sliders/tree/a6e1427900f42ba8bce55a3c0e5937a6ea469632)
 
 ## Historical product profiles and results
@@ -84,7 +86,7 @@ CUDA_VISIBLE_DEVICES='' .venv/bin/python -m pytest -q
 .venv/bin/klein-slider plan --config configs/diffuse-light.json
 ```
 
-The current source pins are in `pyproject.toml`. The `backend.lock.json` file identifies the 0.18.1 core and ParticleGAN environment. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The new source retains the exact Diffusers35087 guards; the earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
+The current source pins are in `pyproject.toml`. The `backend.lock.json` file identifies the 0.18.1 core and ParticleGAN environment. Use the [archived source](https://github.com/HyperGAN/klein-particle-sliders/tree/cc1aead2140fa9c48d6068b95604bf5a621bd948) for existing 0.11.1 artifacts. The November 9 the archived ParticleGAN release cohort passed 28 native CPU checks. The old18-test receipt used Python3.12.15/Torch2.13/Transformers5.22.1/Diffusers35087 with the archived ParticleGAN release and EMA; it remains historical. The current source checks the two Klein files of Diffusers 0.43.0 by hash; the transformer file differs from the earlier `35087a64` pin only in return type annotations, and the pipeline file is identical. The earlier environment is recorded in [NATIVE-CPU-20261109.md](NATIVE-CPU-20261109.md).
 
 ## Historical first-qualification commands (do not repeat completed work)
 
@@ -152,7 +154,7 @@ Source code is MIT, with the upstream Anima notice preserved in `LICENSE` and at
 
 - [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/9e3a89867cf98109c0cc8e8ef7800449697bfdd9/packages/particle-sliders-core)
 - [Anima routed-branch reference](https://github.com/HyperGAN/anima-particle-sliders/blob/c018f32759f49a05c2360a04b4a83924a6851913/lumen_studio/particles.py)
-- [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/35087a644038eb531f48581708d4763044cb4852/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
+- [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/v0.43.0/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
 
 ## Native finished-image rendering
 
