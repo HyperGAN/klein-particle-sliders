@@ -20,9 +20,10 @@
     "wheel_sha256": "6376c5f4698f4a7979edca83673beae8c64060eb024c1145489747b0e6128385"
   },
   "native": {
-    "diffusers_revision": "35087a644038eb531f48581708d4763044cb4852",
-    "transformers": "5.22.1",
-    "accelerate": "1.15.0",
+    "diffusers": "0.43.0",
+    "diffusers_revision": "423ab90580b2847998591669b8326f47b6d14d8b",
+    "transformers": "5.27.1",
+    "accelerate": "1.16.0",
     "safetensors": "0.8.0"
   },
   "anima_reference": {

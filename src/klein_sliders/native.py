@@ -34,14 +34,14 @@ class NativeRuntime:
         if encoder:
             # Keep the default DiT-only placement. Opt-in jobs already budgeting
             # for on-device rendering can retain the frozen text encoder too.
-            self.pipe = Flux2KleinPipeline.from_pretrained(directory, torch_dtype=self.dtype,
+            self.pipe = Flux2KleinPipeline.from_pretrained(directory, dtype=self.dtype,
                                                           local_files_only=True, is_distilled=False)
             for module in (self.pipe.transformer, self.pipe.text_encoder, self.pipe.vae):
                 module.requires_grad_(False).eval()
             self.transformer = self.pipe.transformer
         else:
             self.transformer = Flux2Transformer2DModel.from_pretrained(
-                directory, subfolder="transformer", torch_dtype=self.dtype, local_files_only=True)
+                directory, subfolder="transformer", dtype=self.dtype, local_files_only=True)
             self.transformer.requires_grad_(False).eval()
         self.transformer.to(self.device)
         if encoder_on_device:
@@ -65,7 +65,7 @@ class NativeRuntime:
             raise RuntimeError("finished renderer Source changed after native identity validation")
         if self.pipe is None:
             self.pipe = self.helper.from_pretrained(self.model_directory,
-                transformer=self.transformer, torch_dtype=self.dtype,
+                transformer=self.transformer, dtype=self.dtype,
                 local_files_only=True, is_distilled=False)
         if self.pipe.transformer is not self.transformer:
             raise RuntimeError("native renderer cannot replace the bound transformer")

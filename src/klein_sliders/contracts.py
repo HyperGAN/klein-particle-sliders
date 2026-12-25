@@ -9,10 +9,10 @@ MODEL_REVISION = "a3b4f4849157f664bdbc776fd7453c2783562f4d"
 CORE_REVISION = "9e3a89867cf98109c0cc8e8ef7800449697bfdd9"
 PG_VERSION = "0.18.1"
 PG_SOURCE_PROFILE = "release-0.18.1"
-DIFFUSERS_REVISION = "35087a644038eb531f48581708d4763044cb4852"
+DIFFUSERS_REVISION = "423ab90580b2847998591669b8326f47b6d14d8b"  # v0.43.0
 NATIVE_SOURCE_HASHES = {
     "pipeline_flux2_klein.py": "8afefd06451d2bed0f34b59e930e60383c6a47fc8cebbec74ea30bfcdc7b79a9",
-    "transformer_flux2.py": "88cbc0569409698efbdaa5cd25403b78fb6607b9cf1b15855bc392b2ad0c1607",
+    "transformer_flux2.py": "376e4f613dfd8e69a55e5830a1b44c501397d06cc4a71e4480137e0d31eb96ad",
 }
 PROTOCOL = "flux2-klein-base4b-native-velocity-v1"
 WEIGHT_POLICY = "klein-fresh-raw-no-weight-ema-v1"
