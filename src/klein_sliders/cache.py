@@ -150,5 +150,7 @@ def prepare_cache(runtime, adapter, pairs, directory, *, seeds=(7, 19), size=512
         response_shape=list(prepared.target.shape), pairs_sha256=digest(pairs), seeds=list(seeds),
         size=size, scheduler_steps=steps, teacher="frozen positive velocity on neutral trajectory; CFG=1",
         split="train", condition_policy="shared full-conditioning-rademacher-v2", rows=records)
+    if getattr(runtime, "encoder_device", torch.device("cpu")).type == "cuda":
+        manifest["encoding_device"] = str(runtime.encoder_device)
     (root / "index.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return file_hash(root / "index.json")

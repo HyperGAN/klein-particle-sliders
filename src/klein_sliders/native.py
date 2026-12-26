@@ -9,7 +9,10 @@ from .contracts import PROTOCOL, DIFFUSERS_REVISION, NATIVE_SOURCE_HASHES, file_
 
 
 class NativeRuntime:
-    def __init__(self, directory, *, device="cpu", precision="bfloat16", encoder=False):
+    def __init__(self, directory, *, device="cpu", precision="bfloat16", encoder=False,
+                 encoder_on_device=False):
+        if encoder_on_device and (not encoder or torch.device(device).type != "cuda"):
+            raise ValueError("device prompt encoding requires a CUDA runtime with encoder=True")
         from diffusers import Flux2KleinPipeline, Flux2Transformer2DModel
         import inspect
         sources = {Path(inspect.getsourcefile(cls)).name: file_hash(inspect.getsourcefile(cls))
@@ -27,8 +30,10 @@ class NativeRuntime:
         self.dtype = getattr(torch, precision)
         self.pipe = None
         self.helper = Flux2KleinPipeline
+        self.encoder_device = self.device if encoder_on_device else torch.device("cpu")
         if encoder:
-            # Text encoder and VAE stay on CPU. Only the DiT occupies the selected GPU.
+            # Keep the default DiT-only placement. Opt-in jobs already budgeting
+            # for on-device rendering can retain the frozen text encoder too.
             self.pipe = Flux2KleinPipeline.from_pretrained(directory, torch_dtype=self.dtype,
                                                           local_files_only=True, is_distilled=False)
             for module in (self.pipe.transformer, self.pipe.text_encoder, self.pipe.vae):
@@ -39,12 +44,14 @@ class NativeRuntime:
                 directory, subfolder="transformer", torch_dtype=self.dtype, local_files_only=True)
             self.transformer.requires_grad_(False).eval()
         self.transformer.to(self.device)
+        if encoder_on_device:
+            self.pipe.text_encoder.to(self.encoder_device)
 
     @torch.no_grad()
     def encode(self, text):
         if self.pipe is None:
             raise RuntimeError("encoding requires a separately loaded frozen text encoder")
-        embeds, ids = self.pipe.encode_prompt(text, device="cpu", max_sequence_length=128)
+        embeds, ids = self.pipe.encode_prompt(text, device=self.encoder_device, max_sequence_length=128)
         return dict(embeds=embeds.detach(), text_ids=ids.detach())
 
     def load_renderer(self):
@@ -65,6 +72,7 @@ class NativeRuntime:
         for module in (self.pipe.transformer, self.pipe.text_encoder, self.pipe.vae):
             module.requires_grad_(False).eval()
         self.pipe.to(self.device)
+        self.encoder_device = self.device
         return self.pipe
 
     def close(self):

@@ -1,0 +1,660 @@
+{
+  "schema": "particle-slider-local-image-v1",
+  "model": "flux-2-klein",
+  "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+  "precision": "bfloat16",
+  "software": {
+    "torch": "2.14.1+cu130",
+    "particlegan": "0.18.0",
+    "particle-sliders-core": "0.18.0",
+    "diffusers": "0.42.0.dev0",
+    "transformers": "5.22.1",
+    "accelerate": "1.15.0",
+    "torchvision": "0.29.1+cu130"
+  },
+  "trials": [
+    {
+      "run": "klein-gpu-01",
+      "panel": "028f1fb39c39bbd562ea3ea41179628b30efcfa796009e92749e819d53f7222f",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 2.0,
+        "scope_limit_gib": 12.0,
+        "torch_cap_mib": 20480.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 12288.0,
+        "fit_reserved_mib": 8046.0,
+        "replay_reserved_mib": 15726.0,
+        "gpu_sampled_mib": 16056.0,
+        "sample_coverage": "whole worker",
+        "preparation_reserved_mib": 7526.0
+      },
+      "times": {
+        "ready_s": 73.769,
+        "first_s": 472.588,
+        "prep_s": 465.271,
+        "fit_and_export_s": 115.313,
+        "reopen_s": 3.413,
+        "replay_s": 23.382,
+        "control_s": 7.545,
+        "active_s": 8.46,
+        "active_worker_s": 603.966
+      },
+      "raw_sha256": "7edbd498b17ad1633ebd318e6a0803adae407ef00e12dcb4d36e51cfdbaa4c7d",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33701658248901367,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "33b63db65a13e6a6b2d4015ad70d3789884a8edeeace9d1179b523fafcecf97c",
+            "relative_drop_pct": 79.87450408935547,
+            "image_cosine": 0.865065336227417,
+            "mono_clip_change": 0.03428757190704346,
+            "subject_clip": 0.2840082049369812,
+            "subject_delta": -0.05300837755203247,
+            "luma_pearson": 0.8925366936844015,
+            "rmse": 0.11328655481338501
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.30107414722442627,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "a06c839997c9f19024eee0da481fc90ea070611ea90fd67713069bc39ec9bb2a",
+            "relative_drop_pct": 96.8713607788086,
+            "image_cosine": 0.7803669571876526,
+            "mono_clip_change": 0.06542843580245972,
+            "subject_clip": 0.24480339884757996,
+            "subject_delta": -0.056270748376846313,
+            "luma_pearson": 0.8886544477715285,
+            "rmse": 0.201088085770607
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999999403953552,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35158076882362366,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "55576f601413c0c15f00c6bb2deb0f8d777b4b249e7fd57dee8702761b4c2270",
+            "relative_drop_pct": 67.39622497558594,
+            "image_cosine": 0.8291087746620178,
+            "mono_clip_change": 0.023236960172653198,
+            "subject_clip": 0.28128939867019653,
+            "subject_delta": -0.07029137015342712,
+            "luma_pearson": 0.7486463473226619,
+            "rmse": 0.16916240751743317
+          }
+        }
+      ],
+      "encoding_device": "cpu",
+      "storage": "source",
+      "active_strength": 1.0,
+      "events_s": {
+        "loaded": 73.769,
+        "frozen": 462.177,
+        "prepared": 465.271,
+        "export": 580.584,
+        "finished": 603.966
+      },
+      "teacher_build_s": 388.408
+    },
+    {
+      "run": "klein-gpu-02",
+      "panel": "028f1fb39c39bbd562ea3ea41179628b30efcfa796009e92749e819d53f7222f",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 2.0,
+        "scope_limit_gib": 12.0,
+        "torch_cap_mib": 20480.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 7474.6,
+        "fit_reserved_mib": 15776.0,
+        "replay_reserved_mib": 15842.0,
+        "gpu_sampled_mib": 16172.0,
+        "sample_coverage": "whole worker",
+        "preparation_reserved_mib": 15284.0
+      },
+      "times": {
+        "ready_s": 98.628,
+        "first_s": 123.221,
+        "prep_s": 115.907,
+        "fit_and_export_s": 105.763,
+        "reopen_s": 2.964,
+        "replay_s": 18.633,
+        "control_s": 4.213,
+        "active_s": 7.699,
+        "active_worker_s": 240.303
+      },
+      "raw_sha256": "8a38d271c65773417d177039962bb59c149189ac29331a50ca28ec1191ca84e6",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33701658248901367,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "7af9ed92f33cc87247935174b881674d23ae1db280e324ec2a6ca0c32b04b5c5",
+            "relative_drop_pct": 79.31163024902344,
+            "image_cosine": 0.870127260684967,
+            "mono_clip_change": 0.03393504023551941,
+            "subject_clip": 0.2865365147590637,
+            "subject_delta": -0.05048006772994995,
+            "luma_pearson": 0.9005560911976412,
+            "rmse": 0.11005906760692596
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.30107414722442627,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "4e821f35121b8bdfd86c2afdd91c8cf1b379260e2e9d0899a2add7e5048ae87b",
+            "relative_drop_pct": 96.29866790771484,
+            "image_cosine": 0.8095100522041321,
+            "mono_clip_change": 0.05791550874710083,
+            "subject_clip": 0.25167056918144226,
+            "subject_delta": -0.04940357804298401,
+            "luma_pearson": 0.8902426546304198,
+            "rmse": 0.19980694353580475
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999999403953552,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35158076882362366,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "527829a6ef9f0967d04c6999724c692781ca0ee39733aa98ece3fbfb2195ec28",
+            "relative_drop_pct": 65.53553771972656,
+            "image_cosine": 0.8239636421203613,
+            "mono_clip_change": 0.022280514240264893,
+            "subject_clip": 0.27800798416137695,
+            "subject_delta": -0.0735727846622467,
+            "luma_pearson": 0.7452455460047392,
+            "rmse": 0.1686706244945526
+          }
+        }
+      ],
+      "encoding_device": "cuda:0",
+      "storage": "source",
+      "active_strength": 1.0,
+      "events_s": {
+        "loaded": 98.628,
+        "frozen": 112.638,
+        "prepared": 115.907,
+        "export": 221.67,
+        "finished": 240.303
+      },
+      "teacher_build_s": 14.01
+    },
+    {
+      "run": "klein-gpu-03",
+      "panel": "028f1fb39c39bbd562ea3ea41179628b30efcfa796009e92749e819d53f7222f",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 1.0,
+        "scope_limit_gib": 3.0,
+        "torch_cap_mib": 16384.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "fit_reserved_mib": 15776.0,
+        "replay_reserved_mib": 15842.0,
+        "gpu_sampled_mib": 16172.0,
+        "sample_coverage": "whole worker",
+        "preparation_reserved_mib": 15284.0
+      },
+      "times": {
+        "ready_s": 51.643,
+        "first_s": 74.309,
+        "prep_s": 67.018,
+        "fit_and_export_s": 114.782,
+        "reopen_s": 3.214,
+        "replay_s": 19.803,
+        "control_s": 3.709,
+        "active_s": 8.677,
+        "active_worker_s": 201.603
+      },
+      "raw_sha256": "1516ade70ad894026c518bc5696b62d39eaf8a5db251f8425146ea4b4abd9215",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "99e000d8d5402c7e72644e0473677eda74c54110d49c2fb7bcd66689bd094fdc",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33701658248901367,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "3660f4ebf632e6b041fcc2ba95958e1ad530d99812fff04b2f2e9448c3b89d6c",
+            "relative_drop_pct": 78.53800201416016,
+            "image_cosine": 0.8661484718322754,
+            "mono_clip_change": 0.035532146692276,
+            "subject_clip": 0.28664058446884155,
+            "subject_delta": -0.05037599802017212,
+            "luma_pearson": 0.897713855381261,
+            "rmse": 0.1116018295288086
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "e5be03b353b5326d43a7f15c1fe93c8e73bf6b3cc606332fb20c55e957f0defb",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.30107414722442627,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "3d3c9b90a487baadaaa42bc14cad45725b57944e1951d6727780b64a6ef1ff81",
+            "relative_drop_pct": 96.80638885498047,
+            "image_cosine": 0.8005940914154053,
+            "mono_clip_change": 0.062153398990631104,
+            "subject_clip": 0.24646180868148804,
+            "subject_delta": -0.05461233854293823,
+            "luma_pearson": 0.8875440806365775,
+            "rmse": 0.2018166333436966
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "701f69b20e35b239984bd8610fca0bfe62be0b638cfee7b0135d811303dc60d3",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999999403953552,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35158076882362366,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "c353b7fa12d4dc61efa5f38b19b205847fff85794a412b4eba0d1564c3ed56ae",
+            "relative_drop_pct": 66.04048919677734,
+            "image_cosine": 0.8251343965530396,
+            "mono_clip_change": 0.023096442222595215,
+            "subject_clip": 0.27952438592910767,
+            "subject_delta": -0.07205638289451599,
+            "luma_pearson": 0.750806694825373,
+            "rmse": 0.16867634654045105
+          }
+        }
+      ],
+      "encoding_device": "cuda:0",
+      "storage": "NVMe",
+      "active_strength": 1.0,
+      "events_s": {
+        "loaded": 51.643,
+        "frozen": 63.982,
+        "prepared": 67.018,
+        "export": 181.8,
+        "finished": 201.603
+      },
+      "teacher_build_s": 12.339
+    },
+    {
+      "run": "klein-gpu-04",
+      "panel": "6829e26505d9f0bb0973a68885c6713e4ff4900d15bdbb0ac47e584b901036d7",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 1.0,
+        "scope_limit_gib": 3.0,
+        "torch_cap_mib": 16384.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "fit_reserved_mib": 15776.0,
+        "replay_reserved_mib": 15842.0,
+        "gpu_sampled_mib": 16172.0,
+        "sample_coverage": "whole worker",
+        "preparation_reserved_mib": 15284.0
+      },
+      "times": {
+        "ready_s": 52.256,
+        "first_s": 77.821,
+        "prep_s": 70.188,
+        "fit_and_export_s": 116.534,
+        "reopen_s": 2.659,
+        "replay_s": 18.226,
+        "control_s": 4.085,
+        "active_s": 7.511,
+        "active_worker_s": 204.948
+      },
+      "raw_sha256": "1187af371b8ea1009907f9bf85259965429e258a0f26fb73028b88c8cb9d8d1f",
+      "held": [
+        {
+          "seed": 9311,
+          "unloaded_sha256": "369ebce9fcfbf6259cf8324d599b6dc6041b602b1a7ea4e7ade1a0c9014138ba",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "369ebce9fcfbf6259cf8324d599b6dc6041b602b1a7ea4e7ade1a0c9014138ba",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3166220784187317,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 0.5,
+            "pixels_sha256": "d87e2faa669d33b4f502d99e5ad9d9a0ce8dcdd71c90f35fdd35aa1bb55bc710",
+            "relative_drop_pct": 41.962371826171875,
+            "image_cosine": 0.9586558938026428,
+            "mono_clip_change": 0.015116840600967407,
+            "subject_clip": 0.295748770236969,
+            "subject_delta": -0.020873308181762695,
+            "luma_pearson": 0.9602437195054607,
+            "rmse": 0.07950618118047714
+          }
+        },
+        {
+          "seed": 9312,
+          "unloaded_sha256": "dd9a408450c745bda5388c7cc35d5be09ec7c7f2f3fead535d880b9a1eb365c5",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "dd9a408450c745bda5388c7cc35d5be09ec7c7f2f3fead535d880b9a1eb365c5",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3257497251033783,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 0.5,
+            "pixels_sha256": "24dd57b8c815b361e6ea59fff9e75539d988c57f47ad95d43dcb862b9d8939a0",
+            "relative_drop_pct": 72.14368438720703,
+            "image_cosine": 0.8872241377830505,
+            "mono_clip_change": 0.05797743797302246,
+            "subject_clip": 0.29344651103019714,
+            "subject_delta": -0.03230321407318115,
+            "luma_pearson": 0.801689722242111,
+            "rmse": 0.12258514761924744
+          }
+        },
+        {
+          "seed": 9313,
+          "unloaded_sha256": "4771d5b2cb212b9d3a69b3a1ec7b42550027a42a9d606dafc65f9bc179ea2db3",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "4771d5b2cb212b9d3a69b3a1ec7b42550027a42a9d606dafc65f9bc179ea2db3",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.36934608221054077,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 0.5,
+            "pixels_sha256": "85ef219c2343f6aa032bbdf4f367e239827e47121ddfc6e118f9efd2a700d013",
+            "relative_drop_pct": 47.05667495727539,
+            "image_cosine": 0.9312182664871216,
+            "mono_clip_change": 0.010873943567276001,
+            "subject_clip": 0.3381410241127014,
+            "subject_delta": -0.031205058097839355,
+            "luma_pearson": 0.9357078610324818,
+            "rmse": 0.11927450448274612
+          }
+        }
+      ],
+      "encoding_device": "cuda:0",
+      "storage": "NVMe",
+      "active_strength": 0.5,
+      "external_replay": {
+        "raw_sha256": "1187af371b8ea1009907f9bf85259965429e258a0f26fb73028b88c8cb9d8d1f",
+        "elapsed_s": 106.228,
+        "pairs": [
+          {
+            "control": "369ebce9fcfbf6259cf8324d599b6dc6041b602b1a7ea4e7ade1a0c9014138ba",
+            "active": "d87e2faa669d33b4f502d99e5ad9d9a0ce8dcdd71c90f35fdd35aa1bb55bc710"
+          },
+          {
+            "control": "dd9a408450c745bda5388c7cc35d5be09ec7c7f2f3fead535d880b9a1eb365c5",
+            "active": "24dd57b8c815b361e6ea59fff9e75539d988c57f47ad95d43dcb862b9d8939a0"
+          },
+          {
+            "control": "4771d5b2cb212b9d3a69b3a1ec7b42550027a42a9d606dafc65f9bc179ea2db3",
+            "active": "85ef219c2343f6aa032bbdf4f367e239827e47121ddfc6e118f9efd2a700d013"
+          }
+        ],
+        "full": [
+          {
+            "strength": 1.0,
+            "pixels_sha256": "51f4d1768b7450a6e2fc5c8e9738138d3c588336ef36a70573c1b86213f4fdf2",
+            "relative_drop_pct": 79.29200744628906,
+            "image_cosine": 0.8971604704856873,
+            "mono_clip_change": 0.06772494316101074,
+            "subject_clip": 0.25562840700149536,
+            "subject_delta": -0.06099367141723633,
+            "luma_pearson": 0.9280903726288362,
+            "rmse": 0.12982062995433807
+          },
+          {
+            "strength": 1.0,
+            "pixels_sha256": "b4f72c71dfe449d03f50cb4c33af26b6b45c3db226e25a3adfeae6cdc609c97e",
+            "relative_drop_pct": 95.17436218261719,
+            "image_cosine": 0.8381230235099792,
+            "mono_clip_change": 0.07678428292274475,
+            "subject_clip": 0.29479700326919556,
+            "subject_delta": -0.03095272183418274,
+            "luma_pearson": 0.7193166740297179,
+            "rmse": 0.14865656197071075
+          },
+          {
+            "strength": 1.0,
+            "pixels_sha256": "659c7e847abdbda544afc5f7f43e27a7d0f41f085b4ffa9ab6e10855a2475937",
+            "relative_drop_pct": 88.85201263427734,
+            "image_cosine": 0.7821477055549622,
+            "mono_clip_change": 0.049150675535202026,
+            "subject_clip": 0.2411026954650879,
+            "subject_delta": -0.12824338674545288,
+            "luma_pearson": 0.8923774059208879,
+            "rmse": 0.21001003682613373
+          }
+        ]
+      },
+      "events_s": {
+        "loaded": 52.256,
+        "frozen": 67.003,
+        "prepared": 70.188,
+        "export": 186.722,
+        "finished": 204.948
+      },
+      "teacher_build_s": 14.747
+    }
+  ],
+  "panels": {
+    "028f1fb39c39bbd562ea3ea41179628b30efcfa796009e92749e819d53f7222f": {
+      "held": [
+        [
+          "a photograph of a scarlet macaw in a tree",
+          8121
+        ],
+        [
+          "a photograph of a yellow vintage car on a cobblestone street",
+          8122
+        ],
+        [
+          "a photograph of a blue ceramic bowl full of strawberries",
+          8123
+        ]
+      ],
+      "training": [
+        {
+          "neutral": "a photograph of a ceramic teapot and a vase by a window",
+          "positive": "a monochrome black and white photograph of a ceramic teapot and a vase by a window, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a red sailboat near a seaside town",
+          "positive": "a monochrome black and white photograph of a red sailboat near a seaside town, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a bowl of fruit on a wooden table",
+          "positive": "a monochrome black and white photograph of a bowl of fruit on a wooden table, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a yellow taxi in a city street",
+          "positive": "a monochrome black and white photograph of a yellow taxi in a city street, grayscale, no color"
+        }
+      ],
+      "training_seed": 11,
+      "size": 256,
+      "trajectory_steps": 3,
+      "records_per_pair": 3,
+      "sampling_steps": 20,
+      "clip_sha256": "99d28a652e6ec46629ab7047a0ac82c69b1fe11e0ce672c43af65d3a9a3fc05d",
+      "guidance_scale": 1.0
+    },
+    "6829e26505d9f0bb0973a68885c6713e4ff4900d15bdbb0ac47e584b901036d7": {
+      "held": [
+        [
+          "a photograph of a golden retriever on a green lawn",
+          9311
+        ],
+        [
+          "a photograph of a red pickup truck parked by a brick wall",
+          9312
+        ],
+        [
+          "a photograph of a yellow ceramic plate of oranges on a blue tablecloth",
+          9313
+        ]
+      ],
+      "training": [
+        {
+          "neutral": "a photograph of a ceramic teapot and a vase by a window",
+          "positive": "a monochrome black and white photograph of a ceramic teapot and a vase by a window, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a red sailboat near a seaside town",
+          "positive": "a monochrome black and white photograph of a red sailboat near a seaside town, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a bowl of fruit on a wooden table",
+          "positive": "a monochrome black and white photograph of a bowl of fruit on a wooden table, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a yellow taxi in a city street",
+          "positive": "a monochrome black and white photograph of a yellow taxi in a city street, grayscale, no color"
+        }
+      ],
+      "training_seed": 11,
+      "size": 256,
+      "trajectory_steps": 3,
+      "records_per_pair": 3,
+      "sampling_steps": 20,
+      "clip_sha256": "99d28a652e6ec46629ab7047a0ac82c69b1fe11e0ce672c43af65d3a9a3fc05d",
+      "guidance_scale": 1.0
+    }
+  },
+  "staging": {
+    "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+    "seconds": 68.176,
+    "bytes": 15980131711,
+    "verified_files": 18
+  }
+}

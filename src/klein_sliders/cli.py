@@ -43,6 +43,8 @@ def main(argv=None):
     cache.add_argument("--pairs", required=True)
     cache.add_argument("--output", required=True)
     cache.add_argument("--device", choices=["cpu", "cuda:0", "cuda:1"], required=True)
+    cache.add_argument("--encode-on-device", action="store_true",
+                       help="keep the frozen text encoder on the selected CUDA device through cache creation")
     cache.add_argument("--size", type=int, default=512)
     cache.add_argument("--steps", type=int, default=8)
     cache.add_argument("--seeds", type=int, nargs="+", default=[7, 19])
@@ -51,6 +53,8 @@ def main(argv=None):
     train.add_argument("--output", required=True)
     train.add_argument("--resume")
     train.add_argument("--stop-after", type=int)
+    train.add_argument("--export-policy", choices=("paired-up-v2", "raw"),
+                       help="fresh delivery defaults to paired-up-v2, unmarked resumes keep raw")
     render = sub.add_parser("render", help="native cache-independent RAW export to matched OFF/ON PNGs")
     render.add_argument("--model-dir", required=True)
     render.add_argument("--export", dest="artifact", required=True)
@@ -125,7 +129,8 @@ def main(argv=None):
         from .native import NativeRuntime
         from .adapter import ParticleAdapter
         from .cache import prepare_cache
-        runtime = NativeRuntime(args.model_dir, device=args.device, encoder=True)
+        runtime = NativeRuntime(args.model_dir, device=args.device, encoder=True,
+                                encoder_on_device=args.encode_on_device)
         adapter = None
         try:
             adapter = ParticleAdapter(runtime.transformer).to(runtime.device)
@@ -161,6 +166,7 @@ def main(argv=None):
 
 def _train_in_directory(args, config, root, fresh):
     from . import open_training
+    from particle_sliders.execution.session_worker import deliver_native, export_policy, receipt_path, save_checkpoint
     checkpoint = root / "training.pt"
     metrics_path = root / "metrics.jsonl"
     export = root / "native-inference.pt"
@@ -174,6 +180,7 @@ def _train_in_directory(args, config, root, fresh):
         resume = checkpoint
     else:
         (root / "session.json").write_text(json.dumps(config.as_dict(), indent=2) + "\n")
+    policy = export_policy(args.export_policy, resume)
     with open_training(config, resume=resume) as session:
         already_at_stop = False
         if resume:
@@ -185,25 +192,26 @@ def _train_in_directory(args, config, root, fresh):
             else:
                 _discard_uncheckpointed_metrics(metrics_path, session.game.completed_steps)
 
-        def save_checkpoint():
+        def save_full():
             # Once a new FULL is visible a RAW from the previous stop is stale.
             export.unlink(missing_ok=True)
-            session.checkpoint(checkpoint)
+            receipt_path(export).unlink(missing_ok=True)
+            save_checkpoint(session, checkpoint, policy)
 
         def record(metrics):
             with metrics_path.open("a") as stream:
                 stream.write(json.dumps(metrics, sort_keys=True) + "\n")
             print(json.dumps(metrics, sort_keys=True), flush=True)
             if metrics["step"] % 10 == 0:
-                save_checkpoint()
+                save_full()
         # An interrupted final export can be recovered directly from the FULL.
         if not already_at_stop:
             session.train(stop_after=args.stop_after, on_step=record)
-            save_checkpoint()
+            save_full()
         elif not checkpoint.exists():
             # Resuming to a new directory at the same step still needs an owned FULL.
-            session.checkpoint(checkpoint)
-        session.export_inference(export, selection="raw")
+            save_full()
+        deliver_native(session, export, checkpoint=checkpoint, policy=policy, selection="raw")
     print(json.dumps(dict(output=str(root), checkpoint="training.pt", export="native-inference.pt")))
 
 
