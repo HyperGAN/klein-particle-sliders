@@ -85,3 +85,60 @@ rows are in [docs/memory/inputs.json](docs/memory/inputs.json).
 | Conditioning / teacher preparation | 11.219 → 12 | 28.087 → 32 |
 
 The detailed host terms and per-device arithmetic are included in the machine-readable inputs.
+
+## Measured local 256 px sessions
+
+These [hardware and image records](docs/local-image-boxes.json) cover a
+guarded RTX A6000, BF16, one worker, no swap, 24 Joint2 updates at batch two
+and a three-step trajectory for each of four prompt pairs. Every run prepared
+fresh teachers. Replay includes export checks, loading the saved RAW in the
+same worker, three held-out 20-step CFG 1 renders at zero, three with the
+slider active and three fully detached renders. The two columns for time to
+first update and teacher creation overlap the total.
+
+| Text encoder | Strength | CPU | RAM limit | PyTorch limit | Teacher creation | First update | Fit and export | Replay | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 1 | 2 | 12 GiB | 20 GiB | 388.41 s | 472.59 s | 115.31 s | 23.38 s | 603.97 s |
+| CUDA | 1 | 2 | 12 GiB | 20 GiB | 14.01 s | 123.22 s | 105.76 s | 18.63 s | 240.30 s |
+| CUDA, NVMe | 1 | 1 | 3 GiB | 16 GiB | 12.34 s | 74.31 s | 114.78 s | 19.80 s | 201.60 s |
+| CUDA, NVMe | 0.5 | 1 | 3 GiB | 16 GiB | 14.75 s | 77.82 s | 116.53 s | 18.23 s | 204.95 s |
+
+The first two trials use the same storage and resource limits. The two smaller
+trials also change storage. Copying 18 verified files to NVMe took 68.18 s
+once, outside the worker. For the third trial this gives 142.49 s to the first
+update and 269.78 s to the last image. This is a local host and allocator
+limit on a 48 GiB board. The smallest trial sampled 16,172 MiB of device use
+including non-allocator overhead. A physical 16 GiB card has little headroom
+and has not been tested. Keep the larger-resolution planning values separate.
+
+With default CPU encoding the allocator reserved 8,046 MiB at fit time and
+15,726 MiB for inference. With on-device encoding the two-CPU worker reserved
+15,776 MiB and 15,842 MiB respectively. A fit-only limit would have missed
+the peak. The one-CPU worker completed both phases with a 16 GiB allocator cap.
+
+The three unhooked outputs matched zero strength byte for byte on every run.
+At strength 1 the original three scenes lost 80–81% of their color on
+average and also lost subject
+detail. Mean CLIP image similarity was 0.825–0.835, below the 0.90 threshold.
+This is evidence of steering with content drift. It does not qualify the
+full-strength slider for preserving content.
+
+We chose a fixed strength of 0.5 before training and rendering the fourth
+panel with three different holdouts. A separate clean load of that RAW
+took 106.23 s through nine renders, including an extra strength 1 image
+per scene. It reproduced all six original zero and half-strength images
+byte for byte. This independent test is additional to the table above.
+
+| Same fourth-panel prompts and seeds | Color reduction | Mean CLIP similarity | Mean subject CLIP |
+| --- | ---: | ---: | ---: |
+| 0 | 0% | 1.000 | 0.337 |
+| 0.5 | 53.72% | 0.926 | 0.309 |
+| 1 | 87.77% | 0.839 | 0.264 |
+
+Only the half-strength result cleared this small screen. All three
+images lost color, mean reduction exceeded 5%, image similarity exceeded
+0.90 and the mean subject scores on both sides exceeded 0.28. This is
+a narrow 256 px comparison. The truck in the zero-strength scene is partly
+obscured and the plate already looks stylized. At full strength the truck
+is less visible. This comparison tests desaturation, with no general claim
+of image quality, cloud cost or large-image capacity.
