@@ -17,6 +17,15 @@ for 256 px jobs. Budget memory for the saved-slider renders too.
 
 ## Fresh training
 
+`klein-slider train` defaults to `--export-policy paired-up-v2`. At the requested
+stop it calibrates the live adapter on frozen native response pairs and writes
+`native-inference.pt`. The adjacent `.export-v2.json` binds the output bytes
+and the calibration outcome, including any identity fallback. Use this
+adapter for rendering, strength selection and distillation. Keep the
+`training.pt.export-policy.json` marker beside the untouched training state
+when resuming. Unmarked older checkpoints retain raw delivery. Use
+`--export-policy raw` for an unmodified adapter snapshot.
+
 New FLUX.2 Klein base 4B runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux2_klein_joint2`), with Particle Sliders Core 0.18.1, ParticleGAN 0.18.1, `unified_v20`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` configs and packets (`flux2_klein_anima_v2`: cycle28 width-96 branches and the paired-form critic) keep RAW inference unchanged; their FULLs resume with the product revision that wrote them.
 
 The critic scores the native patchified velocity field by spatial position. Double-stream image and text attention receive Q/K/V/O branches. In single-stream attention, Q, K and V use independent output slices and O consumes the attention part of the fused input. The parallel MLP stays frozen.
@@ -150,7 +159,7 @@ This returns a native velocity field. The separate finished-image renderer below
 
 Source code is MIT, with the upstream Anima notice preserved in `LICENSE` and attribution in `NOTICE`. The pretrained model is separately Apache 2.0. Model weights are neither included nor published. This is an independent integration and does not imply Black Forest Labs endorsement.
 
-- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/9e3a89867cf98109c0cc8e8ef7800449697bfdd9/packages/particle-sliders-core)
+- [Pinned shared core](https://github.com/HyperGAN/particle-sliders/tree/0fcc428add5f94378cf57e7170c682d20b814b50/packages/particle-sliders-core)
 - [Anima routed-branch reference](https://github.com/HyperGAN/anima-particle-sliders/blob/c018f32759f49a05c2360a04b4a83924a6851913/lumen_studio/particles.py)
 - [Native Klein pipeline](https://github.com/huggingface/diffusers/blob/35087a644038eb531f48581708d4763044cb4852/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
 

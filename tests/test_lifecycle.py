@@ -277,6 +277,8 @@ def test_initialization_failure_unhooks_borrowed_native_without_optimizer(tmp_pa
 
 def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monkeypatch):
     import shutil
+    from particle_sliders.export_v2 import verify_receipt
+    from particle_sliders.execution.session_worker import receipt_path, export_policy
     from klein_sliders import cli, paired
     from klein_sliders.formulation import BACKEND
 
@@ -292,6 +294,7 @@ def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monke
 
     cli.main(command + ["--stop-after", "1"])
     full, raw, metrics = (output / name for name in ("training.pt", "native-inference.pt", "metrics.jsonl"))
+    assert verify_receipt(raw)["policy"] == export_policy(None, full) == "paired-up-v2"
     older = tmp_path / "full-1.pt"
     shutil.copyfile(full, older)
     with metrics.open("ab") as stream:
@@ -305,6 +308,7 @@ def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monke
         with pytest.raises(OSError, match="simulated export"):
             cli.main(command + ["--resume", str(older)])
     assert not raw.exists()
+    assert not receipt_path(raw).exists()
     assert torch.load(full, weights_only=True)["payload"]["game"]["completed_steps"] == 2
     rows = [json.loads(line) for line in metrics.read_text().splitlines()]
     assert [row["step"] for row in rows] == [1, 2]
@@ -314,6 +318,7 @@ def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monke
         cli.main(command + ["--resume", str(older)])
     cli.main(command + ["--resume", str(full)])
     assert torch.load(raw, weights_only=True)["origin"]["completed_steps"] == 2
+    assert verify_receipt(raw)["policy"] == "paired-up-v2"
     assert len(metrics.read_text().splitlines()) == 2
 
     fork = tmp_path / "fork"
@@ -321,3 +326,5 @@ def test_cli_continuation_reconciles_metrics_full_and_raw(tmp_path, bound, monke
               "--resume", str(older), "--stop-after", "1"])
     assert torch.load(fork / "training.pt", weights_only=True)["payload"]["game"]["completed_steps"] == 1
     assert json.loads((fork / "metrics.jsonl").read_text())["step"] == 1
+    assert export_policy(None, fork / "training.pt") == "raw"
+    assert not receipt_path(fork / "native-inference.pt").exists()

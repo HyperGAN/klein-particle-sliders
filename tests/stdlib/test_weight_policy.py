@@ -83,11 +83,20 @@ class RawWeightPolicy(unittest.TestCase):
         # Fresh configs route to the built-in paired recipe backend.
         product = ModuleType("klein_sliders.joint2")
         product.open_training = lambda config, resume=None: Session()
+        worker = ModuleType("particle_sliders.execution.session_worker")
+        worker.export_policy = lambda requested, resume: requested or "paired-up-v2"
+        worker.receipt_path = lambda path: Path(str(path) + ".export-v2.json")
+        worker.save_checkpoint = lambda run, path, policy: run.checkpoint(path)
+        def deliver(run, path, *, checkpoint, selection, policy):
+            self.assertEqual(policy, "paired-up-v2")
+            run.export_inference(path, selection=selection)
+        worker.deliver_native = deliver
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); config = root / "raw.json"
             config.write_text(json.dumps(dict(backend="flux2_klein", cohort="fresh-RAW",
                                                options=dict(ema_decay=None))))
             with patch.dict(sys.modules, {"particle_sliders.lifecycle": shared,
+                                          "particle_sliders.execution.session_worker": worker,
                                           "klein_sliders.joint2": product}), contextlib.redirect_stdout(io.StringIO()):
                 main(["train", "--config", str(config), "--output", str(root / "run")])
         self.assertEqual(exports, ["raw"])
